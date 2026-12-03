@@ -12,7 +12,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>예상 견적 · 청암홈윈도우</title>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=261203m">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -64,7 +64,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="field hidden" id="f-code" style="margin-bottom:0">
         <label for="i-code">인증번호 <span>*</span></label>
         <div class="tel-row">
-          <input id="i-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6자리" maxlength="6">
+          <input id="i-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="2자리" maxlength="2">
           <button type="button" class="btn-code" id="check-code">확인</button>
         </div>
         <p class="code-note" id="code-note"></p>
@@ -121,7 +121,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </div>
 
-<script src="app.js"></script>
+<!-- 261203 app.js·app.css 는 브라우저에 4시간 저장돼 HTML 만 새로 받으면 옛 스크립트와 섞인다. 바꿀 때마다 v 값을 올릴 것 --><script src="app.js?v=261203m"></script>
 <script>
 
 const d = unpackDanji(qs('d'));

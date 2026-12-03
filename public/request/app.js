@@ -161,7 +161,7 @@ if(LOCAL_TEST){
     const url = String(input && input.url || input);
     const body = () => { try{ return JSON.parse(init && init.body || '{}'); }catch(e){ return {}; } };
     if(url.includes('/api/request/sms/send')){
-      testCode = String(Math.floor(Math.random()*900000 + 100000));
+      testCode = String(Math.floor(Math.random()*90 + 10));
       banner('로컬 테스트 · 인증번호 <b style="letter-spacing:.12em">' + testCode + '</b>');
       return reply({ok:true});
     }
@@ -274,7 +274,26 @@ function setSubmitState(button, busy, message){
     button.insertAdjacentElement('afterend', note);
   }
   note.textContent = message || '';
+  showSubmitWait(busy);
 }
+
+/* 261203 접수에 몇 초 걸려 멈춘 것처럼 보이지 않게, 접수하는 동안 화면 전체에 안내를 띄웁니다.
+   (라이브는 상담 방법 창 안에 같은 안내가 있었는데, 이 버전은 그 창이 없어 화면 위에 띄움) */
+function showSubmitWait(on){
+  let w = document.getElementById('submit-wait');
+  if(!w){
+    if(!on) return;
+    w = document.createElement('div');
+    w.id = 'submit-wait';
+    w.setAttribute('role','status');
+    w.setAttribute('aria-live','polite');
+    w.innerHTML = '<span class="cs-spin" aria-hidden="true"></span><b>접수 중입니다</b><small>잠시만 기다려 주세요</small>';
+    document.body.appendChild(w);
+  }
+  w.classList.toggle('on', !!on);
+}
+/* 완료 화면에서 뒤로 오면 브라우저가 보관한 화면에 안내가 남아 있을 수 있어 지웁니다 */
+window.addEventListener('pageshow', e=>{ if(e.persisted) showSubmitWait(false); });
 
 /* ============================================================
    진단 엔진
@@ -488,6 +507,10 @@ function renderNotes(el, g){
      #f-code > #i-code + #check-code + #code-note
    ============================================================ */
 function initTelVerify(){
+  /* 261203 인증번호 6자리 → 2자리 (메인 홈페이지 src/lib/phoneVerify.ts CODE_LENGTH 와 같게).
+     발송 때 codeLength 를 보내야 ERP 가 2자리로 만든다. 안 보내면 기존대로 6자리.
+     테스트 우회(010-9999-9999 + 99)는 번호·인증번호가 둘 다 맞을 때만 — 서버 sms/verify 와 같은 조건. */
+  const SMS_CODE_LEN = 2;
   const telF = $('f-tel'), tel = $('i-tel'), send = $('send-code');
   const codeF = $('f-code'), code = $('i-code'), check = $('check-code'), note = $('code-note');
   if(!telF || !tel || !send || !codeF) return {isVerified:()=>true, token:()=>'', pendingField:()=>null};
@@ -594,7 +617,7 @@ function initTelVerify(){
     send.textContent = '전송 중';
     track('sms_send', {});
 
-    const r = await post('send', {tel:digits()});
+    const r = await post('send', {tel:digits(), codeLength:SMS_CODE_LEN});
     busy = false;
     send.textContent = '재전송';
 
@@ -628,7 +651,7 @@ function initTelVerify(){
     codeF.classList.remove('bad');
     /* 마스터키 — 010-9999-9999 는 인증번호 99 로 통과합니다 (서버 sms/verify 의 테스트 우회와 같은 값) */
     const master = digits() === '01099999999' && v === '99';
-    if(v.length !== 6 && !master){ codeF.classList.add('bad'); code.focus(); return; }
+    if(v.length !== SMS_CODE_LEN && !master){ codeF.classList.add('bad'); code.focus(); return; }
     if(left <= 0){ say('인증번호가 만료되었습니다. 다시 받아주세요.'); return; }
 
     check.disabled = true;
@@ -658,11 +681,13 @@ function initTelVerify(){
     send.textContent = '인증 완료';
     say('');
     syncSend();
+    /* 숨긴 칸에 포커스가 남으면 키패드·하단 버튼 숨김이 안 풀리는 브라우저가 있어 명시적으로 내립니다 */
+    code.blur();
     track('sms_verified', {});
   });
 
   code.addEventListener('input', e=>{
-    e.target.value = e.target.value.replace(/\D/g,'').slice(0,6);
+    e.target.value = e.target.value.replace(/\D/g,'').slice(0,SMS_CODE_LEN);
     codeF.classList.remove('bad');
   });
   code.addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); check.click(); } });
@@ -696,8 +721,34 @@ function initSeg(id){
       const on = b.getAttribute('aria-checked')==='true';
       box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked','false'));
       b.setAttribute('aria-checked', on?'false':'true');
+      if(!on) setTimeout(()=>peekNext(box), 160);
     });
   });
+}
+
+/* 261202 선택을 마치면 아래에 다음 칸이 있다는 걸 알 수 있게 화면을 살짝 올립니다.
+   다음 칸이 하단 고정 버튼에 가려 있을 때만 움직이고, 방금 고른 칸이 화면 위로 사라지지 않게 제한합니다. */
+function peekNext(box){
+  const field = box.closest('.field');
+  if(!field) return;
+  let next = field.nextElementSibling;
+  while(next && !next.offsetParent) next = next.nextElementSibling;
+  if(!next){
+    const card = field.closest('.cd') || field.parentElement;
+    next = card && card.nextElementSibling;
+    while(next && !next.offsetParent) next = next.nextElementSibling;
+  }
+  if(!next) return;
+  const cta = document.querySelector('.ctafix');
+  const ctaH = cta && getComputedStyle(cta).display !== 'none' ? cta.offsetHeight : 0;
+  const visBottom = window.innerHeight - ctaH - 16;
+  const nr = next.getBoundingClientRect();
+  /* 다음 칸 윗부분(최대 140px)만 드러나면 충분합니다 */
+  const want = Math.min(nr.bottom, nr.top + 140) - visBottom;
+  if(want <= 0) return;
+  const room = field.getBoundingClientRect().top - 70;
+  const by = Math.min(want, room);
+  if(by > 8) window.scrollBy({top: by, behavior: 'smooth'});
 }
 const segValue = id => {
   const b = $(id) && $(id).querySelector('button[aria-checked="true"]');
@@ -752,6 +803,11 @@ function askConsult(payload, on){
           '<span class="pk-txt"><b>궁금한 것부터 물어볼게요</b><small>샷시교체가 처음이라<br>먼저 시공 방법이나 상담이 필요해요</small></span>'+
         '</button>'+
       '</div>'+
+      /* 접수에 몇 초 걸려서, 고른 뒤 멈춘 것처럼 보이지 않게 안내합니다 */
+      '<div class="cs-wait" role="status" aria-live="polite">'+
+        '<span class="cs-spin" aria-hidden="true"></span>'+
+        '<b>접수 중입니다</b><small>잠시만 기다려 주세요</small>'+
+      '</div>'+
     '</div></div>';
   document.body.appendChild(m);
   document.body.style.overflow = 'hidden';
@@ -793,3 +849,54 @@ function askConsult(payload, on){
   });
   btns[0].focus({preventScroll:true});
 }
+
+/* ============================================================
+   261202 키패드가 올라올 때 입력칸 맞추기
+   카카오톡 인앱·안드로이드 크롬에서 하단 고정 버튼(.ctafix)이 키패드 위로 따라 올라와
+   연락처·인증번호 칸을 덮고, 포커스한 칸까지 스크롤도 안 되는 문제.
+   입력하는 동안에는 하단 버튼을 숨기고, 실제로 보이는 영역(visualViewport) 기준으로
+   입력칸을 가운데쯤에 맞춥니다.
+   ============================================================ */
+(function(){
+  const isField = el => el && el.matches && el.matches('.field input');
+  const vv = window.visualViewport;
+
+  function reveal(){
+    const el = document.activeElement;
+    if(!isField(el)) return;
+    const r = el.getBoundingClientRect();
+    const top = vv ? vv.offsetTop : 0;
+    const h = vv ? vv.height : window.innerHeight;
+    /* 이미 보이는 영역 안에 여유 있게 있으면 움직이지 않습니다 */
+    if(r.top >= top + 70 && r.bottom <= top + h - 24) return;
+    window.scrollTo({top: window.scrollY + r.top - top - Math.max(70, (h - r.height) * 0.35)});
+  }
+
+  document.addEventListener('focusin', e=>{
+    if(!isField(e.target)) return;
+    document.body.classList.add('typing');
+    /* 키패드가 다 올라온 뒤 크기가 정해지는 브라우저가 있어 몇 번 나눠 맞춥니다 */
+    [60, 320, 650].forEach(t=>setTimeout(reveal, t));
+  });
+  document.addEventListener('focusout', ()=>{
+    /* 연락처 → 인증번호처럼 칸을 옮겨 갈 때 버튼이 깜빡이지 않게 잠깐 기다립니다 */
+    setTimeout(()=>{
+      if(!isField(document.activeElement)) document.body.classList.remove('typing');
+    }, 120);
+  });
+  if(vv) vv.addEventListener('resize', ()=>setTimeout(reveal, 30));
+})();
+
+/* 261202 하단 고정 버튼(.ctafix) 높이가 동의 문구 줄 수·기기 하단 여백에 따라 달라져
+   고정값(144px)으로는 맨 아래 안내문이 버튼에 가렸습니다. 실제 높이를 재서 본문 아래 여백으로 씁니다. */
+(function(){
+  const cta = document.querySelector('.ctafix');
+  if(!cta) return;
+  const set = ()=>{
+    const h = cta.offsetHeight;
+    if(h) document.documentElement.style.setProperty('--cta-h', h + 'px');
+  };
+  set();
+  if(window.ResizeObserver) new ResizeObserver(set).observe(cta);
+  else window.addEventListener('resize', set);
+})();

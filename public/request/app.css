@@ -63,7 +63,8 @@ body{
   width:100%;max-width:var(--maxw);margin:0 auto;padding:8px 20px 40px;
   display:flex;flex-direction:column;gap:16px;
 }
-.main.with-cta{padding-bottom:184px}
+/* 261202 하단 고정 버튼 실제 높이(app.js 가 --cta-h 로 넣음)만큼 띄워 맨 아래 안내문이 가리지 않게 합니다 */
+.main.with-cta{padding-bottom:calc(var(--cta-h,144px) + 20px)}
 
 /* 페이지 제목 블록 */
 .phead{margin:0}
@@ -570,6 +571,18 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .consult-modal .pick-btn:disabled{cursor:default}
 .consult-modal .pick-btn.on{background:var(--brand-light);border-color:var(--brand)}
 .consult-modal.busy .pick-btn:not(.on){opacity:.45}
+.cs-wait{display:none}
+.consult-modal.busy .cs-wait{display:flex;flex-direction:column;align-items:center;padding:22px 0 4px;text-align:center}
+.cs-wait b{margin-top:14px;font-size:16px;font-weight:700}
+.cs-wait small{margin-top:4px;font-size:13px;color:var(--muted)}
+.cs-spin{width:30px;height:30px;border:3px solid #e5e7eb;border-top-color:var(--brand);border-radius:50%;animation:cs-spin .8s linear infinite}
+@keyframes cs-spin{to{transform:rotate(360deg)}}
+/* 261203 접수 대기 안내(app.js showSubmitWait) — 화면 전체를 흰 막으로 덮고 가운데 스피너 */
+#submit-wait{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.94);text-align:center}
+#submit-wait.on{display:flex}
+#submit-wait b{margin-top:16px;font-size:17px;font-weight:700}
+#submit-wait small{margin-top:4px;font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.cs-spin{animation-duration:2s}}
 .cs-body h3{margin:0;font-size:20px;font-weight:700;line-height:1.4;word-break:keep-all}
 .cs-sub{margin:6px 0 20px;font-size:14px;color:var(--muted);line-height:1.65;word-break:keep-all}
 @media (max-width:560px){.cs-body{padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
@@ -602,3 +615,5 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
   .hdr{width:100%;max-width:var(--maxw);margin:0 auto}
   .ctafix,body .cta{left:50%;right:auto;width:var(--maxw);margin-left:calc(var(--maxw) / -2)}
 }
+/* 261202 키패드가 떠 있는 동안 하단 고정 버튼이 입력칸을 덮지 않게 숨깁니다 (app.js 'typing') */
+body.typing .ctafix{display:none}
