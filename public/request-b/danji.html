@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-MZ3X36RJ');</script>
+<!-- End Google Tag Manager -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>단지 정보 확인 · 청암홈윈도우</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="app.css?v=261203m">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MZ3X36RJ"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<header class="hdr">
+  <div class="hdr-in">
+    <img class="logo" src="lx-logo.svg" width="220" height="21" alt="LX Z:IN 공식대리점 청암홈윈도우">
+  </div>
+</header>
+
+<main class="main with-cta" id="main">
+
+  <div id="wrap-ok" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+    <div class="phead">
+      <p class="phead-label">단지 정보 확인</p>
+      <h1>이 단지가 맞나요?</h1>
+    </div>
+
+    <div class="cd rise" id="card"></div>
+    <section class="cd cd-pad rise rise-1" id="notes"></section>
+    <p class="disclaim" id="disclaim"></p>
+  </div>
+
+  <div id="wrap-err" class="err-box hidden">
+    단지 정보를 불러오지 못했습니다.<br><a href="index.html">처음부터 다시 찾기</a>
+  </div>
+
+</main>
+
+<div class="ctafix hidden" id="ctafix">
+  <div class="ctafix-in">
+    <button type="button" class="btn-primary" id="next">예상 견적 확인하기</button>
+    <button type="button" class="btn-text" id="back">다른 단지 다시 찾기</button>
+  </div>
+</div>
+
+<!-- 261203 app.js·app.css 는 브라우저에 4시간 저장돼 HTML 만 새로 받으면 옛 스크립트와 섞인다. 바꿀 때마다 v 값을 올릴 것 --><script src="app.js?v=261203m"></script>
+<script>
+
+const d = unpackDanji(qs('d'));
+if(!d){
+  $('wrap-err').classList.remove('hidden');
+  $('main').classList.remove('with-cta');
+}else{
+  $('wrap-ok').classList.remove('hidden');
+  $('ctafix').classList.remove('hidden');
+
+  const g = gen(d);
+  renderDanjiCard($('card'), g);
+  renderNotes($('notes'), g);
+
+  $('disclaim').innerHTML = '단지 기본정보는 2026년 7월 기준입니다. '
+    + '창호 사양은 준공 시기 기준으로 추정한 내용이며, 세대별 리모델링 이력에 따라 다를 수 있습니다.';
+
+  /* 261126 버튼에 위에서 보고 있는 단지 이름을 넣습니다 — 이름이 길면 이름만 말줄임, '견적 확인하기'는 항상 보임 */
+  if(g.name){
+    $('next').classList.add('has-nm');
+    $('next').innerHTML = '<span class="nm">'+esc(g.name)+'</span><span class="sfx">견적 확인하기</span>';
+  }
+
+  track('step2_danji_view', {danji:g.name, zone:g.zone, grade:g.grade, age:g.age});
+
+  $('next').onclick = ()=>{
+    track('step2_next_click', {danji:g.name});
+    goStep('quote.html', {d:qs('d')});
+  };
+  $('back').onclick = ()=>{ location.href='index.html'; };
+}
+
+</script>
+</body>
+</html>
