@@ -161,7 +161,7 @@ if(LOCAL_TEST){
     const url = String(input && input.url || input);
     const body = () => { try{ return JSON.parse(init && init.body || '{}'); }catch(e){ return {}; } };
     if(url.includes('/api/request/sms/send')){
-      testCode = String(Math.floor(Math.random()*900000 + 100000));
+      testCode = String(Math.floor(Math.random()*90 + 10));
       banner('로컬 테스트 · 인증번호 <b style="letter-spacing:.12em">' + testCode + '</b>');
       return reply({ok:true});
     }
@@ -504,6 +504,10 @@ function renderNotes(el, g){
      #f-code > #i-code + #check-code + #code-note
    ============================================================ */
 function initTelVerify(){
+  /* 261203 인증번호 6자리 → 2자리 (메인 홈페이지 src/lib/phoneVerify.ts CODE_LENGTH 와 같게).
+     발송 때 codeLength 를 보내야 ERP 가 2자리로 만든다. 안 보내면 기존대로 6자리.
+     테스트 우회(010-9999-9999 + 99)는 번호·인증번호가 둘 다 맞을 때만 — 서버 sms/verify 와 같은 조건. */
+  const SMS_CODE_LEN = 2;
   const telF = $('f-tel'), tel = $('i-tel'), send = $('send-code');
   const codeF = $('f-code'), code = $('i-code'), check = $('check-code'), note = $('code-note');
   if(!telF || !tel || !send || !codeF) return {isVerified:()=>true, token:()=>'', pendingField:()=>null};
@@ -610,7 +614,7 @@ function initTelVerify(){
     send.textContent = '전송 중';
     track('sms_send', {});
 
-    const r = await post('send', {tel:digits()});
+    const r = await post('send', {tel:digits(), codeLength:SMS_CODE_LEN});
     busy = false;
     send.textContent = '재전송';
 
@@ -644,7 +648,7 @@ function initTelVerify(){
     codeF.classList.remove('bad');
     /* 마스터키 — 010-9999-9999 는 인증번호 99 로 통과합니다 (서버 sms/verify 의 테스트 우회와 같은 값) */
     const master = digits() === '01099999999' && v === '99';
-    if(v.length !== 6 && !master){ codeF.classList.add('bad'); code.focus(); return; }
+    if(v.length !== SMS_CODE_LEN && !master){ codeF.classList.add('bad'); code.focus(); return; }
     if(left <= 0){ say('인증번호가 만료되었습니다. 다시 받아주세요.'); return; }
 
     check.disabled = true;
@@ -680,7 +684,7 @@ function initTelVerify(){
   });
 
   code.addEventListener('input', e=>{
-    e.target.value = e.target.value.replace(/\D/g,'').slice(0,6);
+    e.target.value = e.target.value.replace(/\D/g,'').slice(0,SMS_CODE_LEN);
     codeF.classList.remove('bad');
   });
   code.addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); check.click(); } });

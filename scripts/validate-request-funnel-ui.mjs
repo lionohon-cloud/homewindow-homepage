@@ -116,7 +116,8 @@ assert.equal(telField.classList.contains('bad'), false, 'outage bypass must not 
 assert.equal(requests.length, 1);
 assert.deepEqual(requests[0], {
   url: '/api/request/sms/send',
-  body: { tel: '01012345678', flowId },
+  // 261203 — 퍼널도 메인처럼 2자리 인증번호를 요청한다
+  body: { tel: '01012345678', flowId, codeLength: 2 },
 });
 
 console.log('Request funnel SMS outage bypass UI is safe.');
