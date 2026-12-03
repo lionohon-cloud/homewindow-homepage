@@ -139,35 +139,7 @@ export function WarrantyModal({ isOpen, onClose }: WarrantyModalProps) {
                         </td>
                       </tr>
 
-                      {/* 시공 품질보증 */}
-                      <tr>
-                        <td rowSpan={3} className="border border-gray-300 px-2 py-3 text-[14px] font-medium text-gray-900 align-middle">
-                          시공 품질보증
-                        </td>
-                        <td className="border border-gray-300 px-2 py-3 text-[14px] text-gray-700">
-                          벽체와 창틀 사이의 틈에 의한 누수 발생
-                        </td>
-                        <td className="border border-gray-300 px-2 py-3 text-center text-[14px] text-gray-900">
-                          1년
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="border border-gray-300 px-2 py-3 text-[14px] text-gray-700">
-                          창짝의 기울어짐(수평불량)에 의한 누수
-                        </td>
-                        <td className="border border-gray-300 px-2 py-3 text-center text-[14px] text-gray-900">
-                          1년
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="border border-gray-300 px-2 py-3 text-[14px] text-gray-700">
-                          시공시 발생한 실리콘 및 몰딩 작업의 불량
-                        </td>
-                        <td className="border border-gray-300 px-2 py-3 text-center text-[14px] text-gray-900">
-                          1년
-                        </td>
-                      </tr>
-
+                      {/* 261204 시공 품질보증 삭제(사용자 지시) */}
                       {/* 유리 품질보증 */}
                       <tr>
                         <td className="border border-gray-300 px-2 py-3 text-[14px] font-medium text-gray-900 align-middle">
@@ -252,45 +224,7 @@ export function WarrantyModal({ isOpen, onClose }: WarrantyModalProps) {
                     </div>
                   </div>
 
-                  {/* 시공 품질보증 */}
-                  <div className="border border-gray-300 rounded-lg overflow-hidden">
-                    <div className="bg-gray-100 px-4 py-3 font-bold text-[14px] text-gray-900 text-center">
-                      시공 품질보증
-                    </div>
-                    <div className="divide-y divide-gray-200">
-                      {/* 항목 1 */}
-                      <div className="p-4 space-y-3">
-                        <div className="text-[14px] text-gray-700 text-center">
-                          벽체와 창틀 사이의 틈에 의한 누수 발생
-                        </div>
-                        <div className="text-center">
-                          <div className="text-[14px] font-bold text-gray-900">1년</div>
-                          <div className="text-[12px] text-gray-600 mt-1">보증기간</div>
-                        </div>
-                      </div>
-
-                      {/* 항목 2 */}
-                      <div className="p-4 space-y-3">
-                        <div className="text-[14px] text-gray-700 text-center">
-                          창짝의 기울어짐(수평불량)에 의한 누수
-                        </div>
-                        <div className="text-center">
-                          <div className="text-[14px] font-bold text-gray-900">1년</div>
-                          <div className="text-[12px] text-gray-600 mt-1">보증기간</div>
-                        </div>
-                      </div>
-
-                      {/* 항목 3 */}
-                      <div className="p-4 space-y-3">
-                        <div className="text-[14px] text-gray-700 text-center">시공시 발생한 실리콘 및 몰딩 작업의 불량</div>
-                        <div className="text-center">
-                          <div className="text-[14px] font-bold text-gray-900">1년</div>
-                          <div className="text-[12px] text-gray-600 mt-1">보증기간</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
+                  {/* 261204 시공 품질보증 삭제(사용자 지시) */}
                   {/* 유리 품질보증 */}
                   <div className="border border-gray-300 rounded-lg overflow-hidden">
                     <div className="bg-gray-100 px-4 py-3 font-bold text-[14px] text-gray-900 text-center">
