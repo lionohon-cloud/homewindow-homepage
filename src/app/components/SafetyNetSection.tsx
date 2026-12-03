@@ -121,12 +121,13 @@ export function SafetyNetSection() {
           /* 영상은 16:9 라 md:aspect-[21/9] 를 쓰면 위아래가 잘린다 */
           className="px-6 md:px-10 w-full max-w-[800px] mx-auto mb-16 md:mb-24"
         >
-          {/* 260901: 강아지 이미지 → 방충망 강도 테스트 영상 (기존 이벤트2 섹션에 있던 것) */}
+          {/* 260901: 강아지 이미지 → 방충망 강도 테스트 영상 (기존 이벤트2 섹션에 있던 것)
+              261204: 강화유리 공장 영상(8yyIPg5SuJc)으로 교체 — 사용자 지시 */}
           <div className="w-full aspect-video rounded-[10px] overflow-hidden bg-black">
             <iframe
               className="w-full h-full"
-              src="https://www.youtube.com/embed/iSPkpw11FJ0?si=lwKD75I8eQb3NcJI"
-              title="방충망 강도 충격 테스트"
+              src="https://www.youtube.com/embed/8yyIPg5SuJc"
+              title="창호 회사가 60억짜리 기계를 산 이유 | 강화유리 공장 입고부터 생산까지"
               frameBorder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
