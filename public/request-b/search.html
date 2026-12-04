@@ -88,11 +88,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 const DB = JSON.parse(document.getElementById('danji-data').textContent);
 const P = DB.p, D = DB.d;
 
-/* ── 헤드라인 A/B ── */
+/* ── 헤드라인 A/B ──
+   261204 사용자 결정: D(예상비용)로 고정. 나머지는 꺼 둠(주소에 ?ab=A 처럼 넣으면 미리보기 가능) */
 const HEADLINES = [
-  { id:'A', on:true,  angle:'지시',   h:'사시는 <em>아파트 이름</em>만<br>알려주세요.',
+  { id:'A', on:false, angle:'지시',   h:'사시는 <em>아파트 이름</em>만<br>알려주세요.',
     s:'단지 연식과 구조를 먼저 확인한 뒤 예상 견적을 안내합니다.' },
-  { id:'C', on:true,  angle:'즉시성', h:'<em>아파트 이름</em>만 넣으면<br>창호 상태가 나옵니다.',
+  { id:'C', on:false, angle:'즉시성', h:'<em>아파트 이름</em>만 넣으면<br>창호 상태가 나옵니다.',
     s:'검색 한 번이면 됩니다. 주소도, 동호수도 필요 없습니다.' },
   { id:'D', on:true,  angle:'비용',   h:'우리집 창호 교체,<br><em>예상비용</em>부터 확인하세요.',
     s:'아파트 이름만 넣으면 단지 연식부터 확인해 드립니다.' },
