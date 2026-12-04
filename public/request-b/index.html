@@ -15,7 +15,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- 261204 글꼴 서버에 미리 연결 — 처음 온 사람의 첫 화면이 덜 늦게 -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="app.css?v=261204d">
+<link rel="stylesheet" href="app.css?v=261204e">
 <style>
 /* 261126 첫 화면 개편(시안 2-1) — 광고에서 바로 들어온 고객에게 단지 정보 예시·강점을 먼저 보여주고, 하단 버튼 → 시트에서 집 형태를 고름 */
 :root{--bg:#F5F6F8;--ink2:#4B5563}
@@ -221,16 +221,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </button>
 </div>
 
-<!-- 261203 app.js·app.css 는 브라우저에 4시간 저장돼 HTML 만 새로 받으면 옛 스크립트와 섞인다. 바꿀 때마다 v 값을 올릴 것 --><script src="app.js?v=261204d"></script>
+<!-- 261203 app.js·app.css 는 브라우저에 4시간 저장돼 HTML 만 새로 받으면 옛 스크립트와 섞인다. 바꿀 때마다 v 값을 올릴 것 --><script src="app.js?v=261204e"></script>
 <script>
 track('step1_type_view');
-/* 261204 단지 검색 화면(단지 자료 포함 약 530KB)을 첫 화면을 보는 동안 미리 받아 둡니다.
-   첫 화면이 다 뜬 뒤 1.5초 쉬었다가, 데이터 절약 모드면 받지 않음. (아이폰 사파리는 미지원 — 그냥 무시됨) */
-window.addEventListener('load', ()=>setTimeout(()=>{
-  if(navigator.connection && navigator.connection.saveData) return;
-  const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'document'; l.href = pageUrl(stepUrl('search.html', {t:'apt'}));
-  document.head.appendChild(l);
-}, 1500));
 /* 261204 눈송이 14개 — 자리·크기·속도·흔들림을 조금씩 다르게 */
 (()=>{ const sn = document.querySelector('.snow'); if(!sn) return;
   sn.innerHTML = Array.from({length:14}, (_,i)=>{ const r = Math.random;

@@ -227,18 +227,7 @@ function showSkel(page){
 }
 /* 뒤로 가기로 돌아왔을 때(브라우저가 이전 화면을 그대로 꺼내 줌) 스켈레톤이 남지 않게 */
 window.addEventListener('pageshow', ()=>{ const s = document.getElementById('skel'); if(s) s.remove(); });
-/* 261204 체감 확인용: 주소에 ?sk=1 을 붙이면 이 탭에서는 이동마다 스켈레톤을 1초 보여 준 뒤 넘어갑니다(?sk=0 으로 끔).
-   일반 방문자에게는 적용되지 않습니다. */
-const SK_DEMO = (()=>{ try{
-  if(qs('sk') === '1') sessionStorage.setItem('skdemo','1');
-  if(qs('sk') === '0') sessionStorage.removeItem('skdemo');
-  return sessionStorage.getItem('skdemo') === '1';
-}catch(e){ return false; } })();
-function navTo(url){
-  showSkel(url);
-  if(SK_DEMO) setTimeout(()=>{ location.href = pageUrl(url); }, 1000);
-  else location.href = pageUrl(url);
-}
+function navTo(url){ showSkel(url); location.href = pageUrl(url); }
 
 /* 다음 단계로 이동 (A/B 문구 식별자와 거주 형태를 계속 물고 갑니다) */
 function stepUrl(page, params){
