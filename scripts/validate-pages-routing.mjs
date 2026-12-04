@@ -27,6 +27,7 @@ if (!existsSync(notFoundPath)) {
 
 const requiredRewrites = [
   '/request /request/ 301',
+  '/request-b /request-b/ 301',
   '/thanks / 200',
   '/partners / 200',
   '/partners/* / 200',
@@ -48,6 +49,10 @@ if (redirects.some((line) => /^\/request\/\*\s+\/index\.html\s+200$/.test(line))
 
 if (redirects.includes('/request /request/index.html 200')) {
   failures.push('Redirect /request to /request/ so relative funnel assets resolve below /request/.');
+}
+
+if (!existsSync('public/request-b/thanks.html')) {
+  failures.push('The B funnel must keep its own thanks page at /request-b/thanks.');
 }
 
 const requestAssetUrl = new URL('app.css', 'https://homewindow.kr/request/');

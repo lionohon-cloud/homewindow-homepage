@@ -40,7 +40,8 @@ class FakeElement {
   querySelector(selector) { return this.queries.get(selector) || null; }
 }
 
-const source = readFileSync('public/request/app.js', 'utf8');
+/* 261203 A/B: B안 퍼널(public/request-b)도 같은 검사를 돌릴 수 있게 폴더를 바꿀 수 있다 */
+const source = readFileSync(`${process.env.REQUEST_FUNNEL_DIR || 'public/request'}/app.js`, 'utf8');
 const functionStart = source.indexOf('function initTelVerify(){');
 const functionEnd = source.indexOf('/* ── 모달 열고 닫기 ── */', functionStart);
 assert.ok(functionStart >= 0 && functionEnd > functionStart, 'initTelVerify source must be present');
