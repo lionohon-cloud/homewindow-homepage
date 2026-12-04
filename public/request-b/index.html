@@ -228,7 +228,7 @@ track('step1_type_view');
    첫 화면이 다 뜬 뒤 1.5초 쉬었다가, 데이터 절약 모드면 받지 않음. (아이폰 사파리는 미지원 — 그냥 무시됨) */
 window.addEventListener('load', ()=>setTimeout(()=>{
   if(navigator.connection && navigator.connection.saveData) return;
-  const l = document.createElement('link'); l.rel = 'prefetch'; l.href = pageUrl(stepUrl('search.html', {t:'apt'}));
+  const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'document'; l.href = pageUrl(stepUrl('search.html', {t:'apt'}));
   document.head.appendChild(l);
 }, 1500));
 /* 261204 눈송이 14개 — 자리·크기·속도·흔들림을 조금씩 다르게 */
