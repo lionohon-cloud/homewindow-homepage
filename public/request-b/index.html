@@ -34,6 +34,14 @@ body{--page:#fff;--hero:#fff;--navbg:rgba(255,255,255,.94);--navsolid:rgba(255,2
 .hero h2 em{font-style:normal;color:var(--brand)}
 .hero p{margin:12px auto 0;max-width:300px;font-size:14.5px;line-height:1.65;color:var(--ink2);word-break:keep-all}
 
+/* 261204 일러스트 위로 눈송이 — 흰 바탕이라 흰 눈은 안 보여 옅은 하늘색 결정 모양(점은 먼지처럼 보임), 위아래는 흐리게 */
+.snow{position:absolute;left:-40px;right:-40px;top:-30px;bottom:0;pointer-events:none;z-index:1;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 15%,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 15%,#000 70%,transparent 100%)}
+.snow i{position:absolute;top:-14px;width:var(--s);height:var(--s);opacity:var(--o);
+  background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%238FB0D3%27 stroke-width=%271.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12 2.5v19M9.6 4.6 12 7l2.4-2.4M9.6 19.4 12 17l2.4 2.4%27/%3E%3Cg transform=%27rotate%2860 12 12%29%27%3E%3Cpath d=%27M12 2.5v19M9.6 4.6 12 7l2.4-2.4M9.6 19.4 12 17l2.4 2.4%27/%3E%3C/g%3E%3Cg transform=%27rotate%28120 12 12%29%27%3E%3Cpath d=%27M12 2.5v19M9.6 4.6 12 7l2.4-2.4M9.6 19.4 12 17l2.4 2.4%27/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;animation:fall var(--d) linear var(--w) infinite}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--x),130px) rotate(90deg)}100%{transform:translate(0,270px) rotate(180deg)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}}
+
 /* 본문 카드 공통 */
 .body{padding:0 16px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--surface);border:1px solid var(--surface-bd);border-radius:22px;padding:22px 20px}
@@ -151,6 +159,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <section class="hero">
     <div class="art-wrap">
+      <i class="snow" aria-hidden="true"></i>
       <img class="art" id="art" src="hero-complex.webp" width="640" height="562" alt="아파트 세 동 중 창 하나가 새로 바뀐 일러스트">
     </div>
     <h2 class="rise d1">매년 난방 틀어도 추운 집,<br><em>샷시</em>가 문제일 수 있어요</h2>
@@ -215,6 +224,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- 261203 app.js·app.css 는 브라우저에 4시간 저장돼 HTML 만 새로 받으면 옛 스크립트와 섞인다. 바꿀 때마다 v 값을 올릴 것 --><script src="app.js?v=261204a"></script>
 <script>
 track('step1_type_view');
+/* 261204 눈송이 14개 — 자리·크기·속도·흔들림을 조금씩 다르게 */
+(()=>{ const sn = document.querySelector('.snow'); if(!sn) return;
+  sn.innerHTML = Array.from({length:14}, (_,i)=>{ const r = Math.random;
+    return '<i style="left:'+(4+i*6.6+r()*4).toFixed(1)+'%;--s:'+(7+r()*6).toFixed(1)+'px;--o:'+(.55+r()*.4).toFixed(2)
+      +';--d:'+(8+r()*6).toFixed(1)+'s;--w:-'+(r()*14).toFixed(1)+'s;--x:'+((r()<.5?-1:1)*(8+r()*14)).toFixed(0)+'px"></i>'; }).join(''); })();
 /* 261204 예시 히어로 하늘 — 단지 페이지와 같은 기준(낮 7~17시 / 노을 17~20·5~7시 / 밤) */
 (()=>{ const q = qs('tod'), h = new Date().getHours();
   const tod = /^(day|dusk|night)$/.test(q||'') ? q : (h >= 7 && h < 17) ? 'day' : ((h >= 17 && h < 20) || (h >= 5 && h < 7)) ? 'dusk' : 'night';
