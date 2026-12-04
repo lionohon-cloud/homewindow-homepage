@@ -218,6 +218,10 @@ export function normalizeLead(input: unknown, opts: { allowNoToken?: boolean } =
   const complexName = text(body['단지명'], '단지명', 150, path === 'apt');
   const token = text(body['인증토큰'], '인증토큰', 4096, !opts.allowNoToken);
   if (token && token.length < 16) throw new RequestInputError('인증토큰 형식이 올바르지 않습니다.');
+  // 261204 마스터키(테스트 번호 + 우회 인증번호)가 받은 DEV-BYPASS 토큰은 ERP 서명이 아니라
+  //   requestFunnelSnap 과 함께 보내면 ERP 가 401 로 막는다. 메인 홈페이지 폼처럼 토큰·snap 없이
+  //   답변을 글로 보내 접수가 끝까지(ERP·시트) 가게 한다. 이 번호일 때만.
+  const masterKey = token.startsWith(DEV_BYPASS_TOKEN_PREFIX) && phoneDigits(body['연락처']) === DEV_BYPASS_PHONE;
 
   const snapshot: NonNullable<ErpLeadPayload['requestFunnelSnap']> = {
     residenceType,
@@ -269,7 +273,7 @@ export function normalizeLead(input: unknown, opts: { allowNoToken?: boolean } =
     consultField: 'WINDOW_REPLACE',
     utm: normalizeUtm(body.utm),
   } as const;
-  if (token) return { ...base, phoneVerificationToken: token, requestFunnelSnap: snapshot };
+  if (token && !masterKey) return { ...base, phoneVerificationToken: token, requestFunnelSnap: snapshot };
 
   // 문자 장애 중 인증 없이 받은 접수 — 퍼널 답변을 사람이 읽을 글로 남긴다.
   const LABELS: Record<string, string> = {
@@ -278,14 +282,18 @@ export function normalizeLead(input: unknown, opts: { allowNoToken?: boolean } =
     maxFloor: '최고층', corridorType: '복도유형', heatingType: '난방방식', builder: '시공사',
     windowGeneration: '창호세대', windowTypeEstimate: '창호종류', insulationEstimate: '단열성능',
     areaPyeong: '평형', replacementScope: '교체범위', replacementTiming: '교체시기', consultType: '상담방식',
+    headlineVariant: '헤드라인',
   };
+  const heading = masterKey
+    ? '[견적 퍼널 · 테스트 번호(마스터키) 접수]'
+    : '[견적 퍼널 · 문자 발송 장애로 인증 없이 접수]';
   const lines = Object.entries(LABELS)
     .filter(([k]) => snapshot[k as keyof typeof snapshot] !== undefined && snapshot[k as keyof typeof snapshot] !== '')
     .map(([k, label]) => `${label}: ${snapshot[k as keyof typeof snapshot]}`);
   return {
     ...base,
     ...(snapshot.consultType ? { consultType: snapshot.consultType } : {}),
-    consultFieldText: `[견적 퍼널 · 문자 발송 장애로 인증 없이 접수]\n${lines.join('\n')}`.slice(0, 2000),
+    consultFieldText: `${heading}\n${lines.join('\n')}`.slice(0, 2000),
   };
 }
 

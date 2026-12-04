@@ -200,3 +200,19 @@ test('261123 문자 장애 중(allowNoToken)에만 토큰 없는 퍼널 접수�
   const withToken = normalizeLead(rawLead({}), { allowNoToken: true });
   assert.ok(withToken.requestFunnelSnap, '토큰이 있으면 장애 중이어도 종전대로 snap 을 보낸다');
 });
+
+test('261204 마스터키(010-9999-9999 + DEV-BYPASS 토큰)는 메인 폼처럼 토큰·snap 없이 답변을 글로 보낸다', () => {
+  const key = 'DEV-BYPASS-TOKEN-' + FLOW_ID.slice(0, 40);
+  const r = normalizeLead(rawLead({ 연락처: '010-9999-9999', 인증토큰: key, 헤드라인: 'B안-D' }));
+  assert.equal(r.phoneVerificationToken, undefined);
+  assert.equal(r.requestFunnelSnap, undefined);
+  assert.equal(r.phone, '01099999999');
+  assert.match(r.consultFieldText ?? '', /테스트 번호\(마스터키\) 접수/);
+  assert.match(r.consultFieldText ?? '', /헤드라인: B안-D/);
+  // 다른 번호가 같은 모양의 토큰을 내도 종전대로 ERP 검증(snap 동반)으로 간다.
+  const other = normalizeLead(rawLead({ 인증토큰: key }));
+  assert.equal(other.phoneVerificationToken, key);
+  assert.ok(other.requestFunnelSnap);
+  // 진짜 토큰은 그대로.
+  assert.ok(normalizeLead(rawLead()).requestFunnelSnap);
+});
