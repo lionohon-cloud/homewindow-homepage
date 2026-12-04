@@ -15,6 +15,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="app.css?v=261204a">
 <style>
 /* 261204 잠긴 견적 카드(자물쇠)를 누르면 번호 인증 창 — 라이브 A 피드백(자물쇠를 눌러 보려는 사람이 많음, Clarity) 반영 */
+/* 본인 인증 옆 필수 표시 — 입력칸 라벨의 * 와 같은 빨강, 글자 위쪽에 작게 */
+.lk-msg p .req{margin-left:1px;font-size:.8em;vertical-align:.35em;line-height:0}
 #lock-card{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #lock-card:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 .vf-body{padding:20px 20px max(16px,env(safe-area-inset-bottom))}
@@ -55,7 +57,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       <div class="lk-msg">
         <!-- 261204 "OO 견적은 무료 방문 상담 후 안내"가 '이 단지는 방문해야만 견적을 준다'로 들린다는 지적(11/27) → 바꿈 -->
-        <p id="lock-title">자세한 견적은<br>본인 인증 후 받아보실 수 있습니다</p>
+        <p id="lock-title">자세한 견적은<br>본인 인증<em class="req" aria-hidden="true">*</em> 후 받아보실 수 있습니다</p>
         <small>평형과 창 개수에 따라 금액이 달라집니다.</small>
       </div>
     </div>
