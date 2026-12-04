@@ -875,15 +875,18 @@ function askConsult(payload, on){
   const isField = el => el && el.matches && el.matches('.field input');
   const vv = window.visualViewport;
 
+  /* 261204 B안: 카톡 인앱(안드로이드)은 브라우저가 먼저 입력칸을 키패드 바로 위로 올려 주는데,
+     예전 기준(아래 여유 24px)에 걸려 다시 화면 위쪽 35% 자리로 끌어올려 "쭉 올라가" 보였다.
+     → 입력칸이 실제로 가려졌을 때만, 가려진 만큼만 움직인다. 인증 창(.modal) 안 칸은 창이 알아서 맞춘다. */
   function reveal(){
     const el = document.activeElement;
-    if(!isField(el)) return;
+    if(!isField(el) || el.closest('.modal')) return;
     const r = el.getBoundingClientRect();
     const top = vv ? vv.offsetTop : 0;
     const h = vv ? vv.height : window.innerHeight;
-    /* 이미 보이는 영역 안에 여유 있게 있으면 움직이지 않습니다 */
-    if(r.top >= top + 70 && r.bottom <= top + h - 24) return;
-    window.scrollTo({top: window.scrollY + r.top - top - Math.max(70, (h - r.height) * 0.35)});
+    const HEAD = 64;   /* 위쪽 머리글에 가리지 않을 만큼 */
+    if(r.top < top + HEAD) window.scrollTo({top: window.scrollY + r.top - top - HEAD - 12});
+    else if(r.bottom > top + h - 8) window.scrollTo({top: window.scrollY + r.bottom - (top + h) + 72});
   }
 
   document.addEventListener('focusin', e=>{
