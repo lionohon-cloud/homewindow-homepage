@@ -243,11 +243,23 @@ if(!d){
     vm.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
     track('step3_lock_open', {danji:g.name});
-    if(!V.isVerified()) setTimeout(()=>{ if(vmOpen()) $(V.pendingField()==='f-code'?'i-code':'i-tel').focus(); }, 300);
+    /* 261204 키패드 — 아이폰(사파리·카톡 인앱)은 누른 그 순간에 포커스해야 키패드가 뜹니다(지연 포커스는 커서만 가고 키패드 안 뜸) */
+    if(!V.isVerified()) $(V.pendingField()==='f-code'?'i-code':'i-tel').focus({preventScroll:true});
+    fitVV();
   }
+  /* 261204 키패드가 올라오면 화면 아래 붙은 인증 창이 키패드에 덮이지 않게, 창을 실제로 보이는 영역(visualViewport)에 맞춥니다 */
+  const vv = window.visualViewport;
+  function fitVV(){
+    if(!vv || !vmOpen()) return;
+    vm.style.top = vv.offsetTop + 'px';
+    vm.style.height = vv.height + 'px';
+    vm.style.bottom = 'auto';
+  }
+  if(vv){ vv.addEventListener('resize', fitVV); vv.addEventListener('scroll', fitVV); }
   function closeVerify(){
     if(!vmOpen()) return;
     vm.classList.add('hidden');
+    vm.style.top = vm.style.height = vm.style.bottom = '';
     $('form-card').insertBefore(telBox, $('form-card').firstChild);
     document.body.style.overflow = '';
   }
