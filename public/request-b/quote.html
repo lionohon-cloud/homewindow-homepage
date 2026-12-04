@@ -55,7 +55,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       <div class="lk-msg">
         <!-- 261204 "OO 견적은 무료 방문 상담 후 안내"가 '이 단지는 방문해야만 견적을 준다'로 들린다는 지적(11/27) → 바꿈 -->
-        <p id="lock-title"><em>우리 집</em> 견적,<br>번호 인증하고 받아보세요</p>
+        <p id="lock-title">자세한 견적은<br>본인 인증 후 받아보실 수 있습니다</p>
         <small>평형과 창 개수에 따라 금액이 달라집니다.</small>
       </div>
     </div>
@@ -165,7 +165,7 @@ if(!d){
   $('ctafix').classList.remove('hidden');
 
   const g = gen(d);
-  if(g.name) $('lock-title').innerHTML = '<em>'+esc(g.name)+'</em> 견적,<br>번호 인증하고 받아보세요';
+  /* 잠금 문구는 단지 이름 없이 고정 — 이름을 앞세우면 '이 단지만 다르다'로 들림 (261204 사용자 문구) */
   track('step3_quote_view', {danji:g.name, zone:g.zone, grade:g.grade});
 
   const V = initTelVerify();
