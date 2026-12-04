@@ -41,23 +41,41 @@ body{--page:#fff;--hero:#fff;--navbg:rgba(255,255,255,.94);--navsolid:rgba(255,2
 .card h3 em{font-style:normal;color:var(--brand)}
 .card .desc{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6;word-break:keep-all}
 
-/* 예시 결과 — 반원 게이지 */
+/* 261204 예시 결과 — 단지 페이지(3안 계층형 히어로)를 줄인 모양. 하늘은 단지 페이지처럼 보는 시간대(낮·노을·밤)를 따름 */
 .ex-tag{float:right;margin-top:3px;font-size:12px;font-weight:600;color:var(--faint)}
-.gauge-box{position:relative;width:230px;margin:18px auto 0;text-align:center}
-.gauge-box svg{width:230px;height:128px;display:block}
-.g-track{fill:none;stroke:var(--well);stroke-width:12;stroke-linecap:round}
-.g-val{fill:none;stroke:url(#gg);stroke-width:12;stroke-linecap:round;stroke-dasharray:314;stroke-dashoffset:314;animation:arc 1.3s .5s cubic-bezier(.2,.8,.2,1) forwards}
-.g-num{position:absolute;left:0;right:0;bottom:4px}
-.g-num b{display:block;font-size:34px;font-weight:800;color:var(--brand);letter-spacing:-.03em;line-height:1}
-.g-num span{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--text)}
-.g-scale{display:flex;justify-content:space-between;width:230px;margin:6px auto 0;font-size:11px;color:var(--faint)}
-/* 261126 등급 칸 — 한 줄로 묶은 음각 스위치: 움푹 들어간 회색 홈 안에서 해당 등급만 흰 손잡이로 떠오름 */
-.steps5{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:16px;padding:3px;border-radius:12px;background:#EFF0F2;box-shadow:inset 0 1px 2px rgba(17,24,39,.10),inset 0 0 0 1px rgba(17,24,39,.03)}
-.steps5 i{height:28px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:600;color:#9A9CA1;background:transparent}
-.steps5 i.on{background:#fff;color:#374151;font-weight:800;box-shadow:0 1px 3px rgba(17,24,39,.14),0 0 0 .5px rgba(17,24,39,.06)}
-.spec{margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:13px}
-.spec dt{color:var(--muted)}
-.spec dd{margin:0;text-align:right;font-weight:600}
+.exh{position:relative;overflow:hidden;isolation:isolate;margin-top:16px;padding:22px 18px 20px 32px;border-radius:22px;color:#fff;background:#1D2027;--hsub:rgba(255,255,255,.62)}
+.exh > *:not(.hb):not(.tk):not(.sky){position:relative;z-index:1}
+.exh .sky{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.exh.tod-day{--hsub:rgba(255,255,255,.86);background:linear-gradient(180deg,#2470BF 0%,#3484CF 50%,#4F98D8 100%);text-shadow:0 1px 2px rgba(12,52,98,.22)}
+.exh.tod-day .sky{background:radial-gradient(circle at 104% -6%,rgba(255,252,238,.5) 0,rgba(255,248,228,.22) 60px,rgba(255,245,220,.07) 130px,transparent 190px)}
+.exh.tod-dusk{background:linear-gradient(180deg,#1E2440 0%,#3A3357 46%,#7A4B60 80%,#A65F5B 100%)}
+.exh.tod-dusk .sky{background:radial-gradient(ellipse 75% 45% at 88% 100%,rgba(255,168,110,.55),rgba(255,140,100,.18) 55%,transparent 75%)}
+.exh.tod-night .sky::before{content:'';position:absolute;inset:0;opacity:.7;
+  background:radial-gradient(circle at 62% 10%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 74% 26%,#fff 0 .7px,transparent 1.3px),radial-gradient(circle at 52% 34%,#fff 0 .6px,transparent 1.2px),radial-gradient(circle at 93% 36%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 80% 6%,#fff 0 .6px,transparent 1.2px),radial-gradient(circle at 44% 18%,#fff 0 .7px,transparent 1.3px)}
+.exh .moon{display:none}
+.exh.tod-night .moon{display:block;position:absolute;top:18px;right:28px;width:18px;height:18px;border-radius:50%;box-shadow:5px 3px 0 0 #F1E6C4;transform:rotate(-12deg)}
+.exh .tk{position:absolute;left:0;top:78px;bottom:22px;width:16px}
+.exh .tk::before{content:'';position:absolute;inset:0;opacity:.19;
+  background:repeating-linear-gradient(180deg,#fff 0 1.5px,transparent 1.5px 8px) left top/8px 100% no-repeat,
+             repeating-linear-gradient(180deg,#fff 0 1.5px,transparent 1.5px 40px) left top/16px 100% no-repeat}
+.exh.tod-day .tk::before,.exh.tod-dusk .tk::before{opacity:.26}
+.exh .tk::after{content:'';position:absolute;left:0;top:72px;width:22px;height:2.5px;border-radius:2px;background:var(--brand)}
+.exh .q{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--hsub)}
+.exh .nm{margin:0;font-size:20px;font-weight:800;line-height:1.3;letter-spacing:-.025em}
+.exh .zn{margin:2px 0 0;font-size:12.5px;color:var(--hsub)}
+.exh .m{margin-top:18px}
+.exh .m + .m{margin-top:12px}
+.exh .m span{display:block;font-size:12px;font-weight:600;color:var(--hsub)}
+.exh .m b{display:block;font-size:31px;font-weight:800;line-height:1;letter-spacing:-.045em}
+.exh .m b small{margin-left:3px;font-size:13px;font-weight:600;letter-spacing:-.01em}
+.exh .hb{position:absolute;right:-46px;bottom:-62px;width:186px;z-index:0}
+.exh .hb img{display:block;width:100%;height:auto}
+/* 그 시기에 많이 쓰인 창 — 단지 페이지 창 그림과 같은 이름(프레임 재질 · 유리) */
+.exw{display:flex;align-items:center;gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.exw img{flex:0 0 auto;width:64px;height:auto;mix-blend-mode:multiply}
+.exw small{display:block;font-size:12px;color:var(--muted)}
+.exw b{display:block;margin-top:2px;font-size:16px;font-weight:800;letter-spacing:-.02em}
+.exw span{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);word-break:keep-all}
 
 /* 왜 여기서 — 흰 카드에 빨강은 포인트로만 (261126 빨강을 면으로 깔면 부담스럽다는 의견 반영) */
 .banner{background:var(--surface);border:1px solid var(--surface-bd);border-radius:22px;padding:22px 20px 20px}
@@ -111,11 +129,10 @@ body{--page:#fff;--hero:#fff;--navbg:rgba(255,255,255,.94);--navsolid:rgba(255,2
 .d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes float{50%{transform:translateY(-7px)}}
-@keyframes arc{to{stroke-dashoffset:63}}
 @keyframes twinkle{50%{opacity:.25;transform:scale(.7)}}
 .tw{transform-box:fill-box;transform-origin:center;animation:twinkle 1.8s ease-in-out infinite}
 .tw2{animation-delay:.6s}
-@media (prefers-reduced-motion:reduce){.rise,.float,.tw,.art-wrap::after{animation:none}.g-val{animation:none;stroke-dashoffset:63}.sheet,.dim{transition:none}}
+@media (prefers-reduced-motion:reduce){.rise,.float,.tw,.art-wrap::after{animation:none}.sheet,.dim{transition:none}}
 </style>
 </head>
 <body>
@@ -145,22 +162,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <section class="card rise d3" aria-labelledby="ex-h">
       <span class="ex-tag">예시</span>
       <h3 id="ex-h">이렇게 <em>단지 정보</em>를<br>먼저 확인할 수 있어요</h3>
-      <p class="desc">서울 OO아파트 · 2002년 준공 · 최고 19층</p>
-      <div class="gauge-box" aria-hidden="true">
-        <svg viewBox="0 0 230 128">
-          <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F7B4B4"/><stop offset="1" stop-color="#D22727"/></linearGradient></defs>
-          <path class="g-track" d="M15 115 A100 100 0 0 1 215 115"/>
-          <path class="g-val" d="M15 115 A100 100 0 0 1 215 115"/>
-        </svg>
-        <div class="g-num"><b>24년</b><span>준공 후 지난 기간</span></div>
+      <div class="exh tod-day" id="exh" aria-hidden="true">
+        <i class="sky"><i class="moon"></i></i><i class="tk"></i>
+        <p class="q">이 단지가 맞나요?</p>
+        <p class="nm">OO아파트</p>
+        <p class="zn">서울 · 2002년 준공 · 최고 19층</p>
+        <div class="m"><span>준공 후</span><b>24<small>년</small></b></div>
+        <div class="m"><span>창 단열 추정</span><b>3.4<small>W/m²K</small></b></div>
+        <div class="hb"><img src="hero-complex-dark.webp" width="640" height="664" alt=""></div>
       </div>
-      <div class="g-scale" aria-hidden="true"><span>0년</span><span>30년+</span></div>
-      <div class="steps5" aria-hidden="true"><i>신축</i><i>준신축</i><i class="on">노후</i><i>장기 노후</i></div>
-      <dl class="spec">
-        <dt>창호 종류</dt><dd>알루미늄 이중창</dd>
-        <dt>유리 사양</dt><dd>복층유리 12~16mm</dd>
-        <dt>단열 성능</dt><dd>약 3.4 W/m²K</dd>
-      </dl>
+      <div class="exw" aria-hidden="true">
+        <img src="danji-win-2.webp" width="360" height="382" alt="">
+        <div><small>그 무렵 많이 쓰인 창</small><b>알루미늄 · 복층유리</b><span>알루미늄 프레임 (단열바 없음)<br>복층유리 12~16mm</span></div>
+      </div>
     </section>
 
     <section class="banner" aria-labelledby="why-h">
@@ -201,6 +215,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- 261203 app.js·app.css 는 브라우저에 4시간 저장돼 HTML 만 새로 받으면 옛 스크립트와 섞인다. 바꿀 때마다 v 값을 올릴 것 --><script src="app.js?v=261204a"></script>
 <script>
 track('step1_type_view');
+/* 261204 예시 히어로 하늘 — 단지 페이지와 같은 기준(낮 7~17시 / 노을 17~20·5~7시 / 밤) */
+(()=>{ const q = qs('tod'), h = new Date().getHours();
+  const tod = /^(day|dusk|night)$/.test(q||'') ? q : (h >= 7 && h < 17) ? 'day' : ((h >= 17 && h < 20) || (h >= 5 && h < 7)) ? 'dusk' : 'night';
+  $('exh').className = 'exh tod-' + tod; })();
 const sheet = $('sheet'), dim = $('dim');
 function openSheet(){ sheet.classList.add('on'); dim.classList.add('on'); sheet.setAttribute('aria-hidden','false'); sheet.querySelector('.opt').focus({preventScroll:true}); }
 function closeSheet(){ sheet.classList.remove('on'); dim.classList.remove('on'); sheet.setAttribute('aria-hidden','true'); $('open').focus({preventScroll:true}); }
