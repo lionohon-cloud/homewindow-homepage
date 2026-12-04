@@ -151,6 +151,17 @@ export function normalizeSmsVerify(input: unknown): SmsVerifyPayload {
  * 두 곳이 갈라지면 시트에서 랜딩퍼널 접수를 걸러낼 수 없으므로 한 상수에서 가져다 쓴다.
  */
 export const REQUEST_FUNNEL_CHANNEL_LABEL = '홈페이지 견적 퍼널';
+/**
+ * 261204 B안(/request-b/) 접수는 시트 D열만 이 값으로 찍는다(사용자 요청).
+ * B안 화면은 헤드라인 칸에 'B안'·'B안-D' 를 보내고 A안(/request/)은 'A'·'C' 같은 값만 보내므로 그걸로 가른다.
+ * ERP inflowChannel.label 은 통계 묶음(inbound-intake-group)이 정확한 이름으로 맞추므로 그대로 둔다.
+ */
+export const REQUEST_FUNNEL_B_SHEET_LABEL = '홈페이지 견적 퍼널 B';
+
+function sheetEntryForm(body: Record<string, unknown>): string {
+  const headline = typeof body['헤드라인'] === 'string' ? body['헤드라인'].trim() : '';
+  return headline.startsWith('B안') ? REQUEST_FUNNEL_B_SHEET_LABEL : REQUEST_FUNNEL_CHANNEL_LABEL;
+}
 
 export interface ErpLeadPayload {
   phone: string;
@@ -310,7 +321,7 @@ export function buildLeadSheetRow(input: unknown): LeadSheetRow {
   return {
     phone: toDashedPhone(phoneDigits(body['연락처'])),
     channel_media: pick('inflowMedia'), // C열 — 랜딩퍼널은 대부분 공란이며 의도된 결과다.
-    entry_form: REQUEST_FUNNEL_CHANNEL_LABEL, // D열
+    entry_form: sheetEntryForm(body), // D열 — B안은 '홈페이지 견적 퍼널 B'
     utm_source: pick('utm_source'),
     utm_medium: pick('utm_medium'),
     utm_campaign: pick('utm_campaign'),
