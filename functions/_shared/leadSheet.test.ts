@@ -91,6 +91,17 @@ test('유입채널은 ERP 에 저장되는 라벨과 같은 값이다', () => {
   assert.equal(row.entry_form, '홈페이지 견적 퍼널');
 });
 
+test('B안(/request-b/) 접수는 시트 유입채널만 "홈페이지 견적 퍼널 B" 로 찍고 ERP 라벨은 그대로다', () => {
+  for (const headline of ['B안', 'B안-D']) {
+    const lead = rawLead({ 헤드라인: headline });
+    assert.equal(buildLeadSheetRow(lead).entry_form, '홈페이지 견적 퍼널 B');
+    assert.equal(normalizeLead(lead).inflowChannel.label, '홈페이지 견적 퍼널');
+  }
+  for (const headline of ['A', 'C', 'D', '']) {
+    assert.equal(buildLeadSheetRow(rawLead({ 헤드라인: headline })).entry_form, '홈페이지 견적 퍼널');
+  }
+});
+
 test('유입매체는 ERP 저장값을 그대로 쓰므로 대개 공란이다', () => {
   assert.equal(buildLeadSheetRow(rawLead()).channel_media, '');
   const withMedia = buildLeadSheetRow(rawLead({
