@@ -194,14 +194,50 @@ function unpackDanji(str){
   }catch(e){ return null; }
 }
 
+/* 261204 페이지 이동 빠르게 ①: 서버(Pages)는 'search.html' 을 'search' 로 308 돌려보내 한 번 더 왕복한다.
+   서버에서는 처음부터 .html 없는 주소로 갑니다. 로컬 개발 서버(vite)는 .html 이 있어야 해서 그대로. */
+const PRETTY_URL = !location.port && !/^(localhost|127\.|10\.|192\.168\.)/.test(location.hostname);
+function pageUrl(page){
+  if(!PRETTY_URL) return page;
+  return page.replace(/^index\.html(?=$|\?)/, './').replace(/\.html(?=$|\?)/, '');
+}
+
+/* 261204 페이지 이동 빠르게 ②: 누르는 즉시 다음 화면 모양의 스켈레톤(회색 뼈대)을 띄워
+   흰 화면으로 기다리는 시간을 줄여 보이게 합니다. 아주 빨리 넘어가면 깜빡이지 않게 0.08초 뒤부터 보임. */
+const SKEL = {
+  search: ['t:12:24%','t:28:62%','t:28:44%','t:14:70%','box:58','t:12:52%'],
+  danji:  ['hero:290','tabs','box:150','box:120'],
+  form:   ['t:12:18%','t:26:58%','box:300','box:110'],
+  done:   ['dot:64','t:24:56%','t:14:78%','t:14:64%','box:120'],
+  home:   ['img:170','t:28:76%','t:28:50%','t:14:80%','box:330']
+};
+function showSkel(page){
+  if(document.getElementById('skel')) return;
+  const k = /search/.test(page) ? 'search' : /danji/.test(page) ? 'danji' : /quote|region/.test(page) ? 'form'
+          : /thanks/.test(page) ? 'done' : 'home';
+  const top = (document.querySelector('.hdr') || {getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom;
+  const el = document.createElement('div');
+  el.id = 'skel'; el.className = 'skel sk-' + k; el.setAttribute('aria-hidden','true');
+  el.style.top = Math.max(0, top) + 'px';
+  el.innerHTML = '<div class="sk-in">' + SKEL[k].map(x=>{
+    const [t,h,w] = x.split(':');
+    return '<i class="sk-' + t + '"' + (h||w ? ' style="' + (h?'height:'+h+'px;':'') + (w?'width:'+w:'') + '"' : '') + '></i>';
+  }).join('') + '</div>';
+  document.body.appendChild(el);
+}
+/* 뒤로 가기로 돌아왔을 때(브라우저가 이전 화면을 그대로 꺼내 줌) 스켈레톤이 남지 않게 */
+window.addEventListener('pageshow', ()=>{ const s = document.getElementById('skel'); if(s) s.remove(); });
+function navTo(url){ showSkel(url); location.href = pageUrl(url); }
+
 /* 다음 단계로 이동 (A/B 문구 식별자와 거주 형태를 계속 물고 갑니다) */
-function goStep(page, params){
+function stepUrl(page, params){
   const u = new URLSearchParams();
   Object.entries(params||{}).forEach(([k,v])=>{ if(v) u.set(k,v); });
   const ab = qs('ab'); if(ab) u.set('ab', ab);
   if(!u.has('t')){ const t = qs('t'); if(t) u.set('t', t); }
-  location.href = page + (u.toString() ? '?'+u.toString() : '');
+  return page + (u.toString() ? '?'+u.toString() : '');
 }
+function goStep(page, params){ navTo(stepUrl(page, params)); }
 
 /* ── 경로 ──
    apt   아파트 → 단지 검색 → 단지 확인 → 견적 요청 → 완료 (5단계)

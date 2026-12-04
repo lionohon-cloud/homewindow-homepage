@@ -588,10 +588,28 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 @media (max-width:560px){.cs-body{padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
 
 /* ---------- 진입 애니메이션 ---------- */
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.rise{animation:rise .34s cubic-bezier(.2,.7,.3,1) both}
-.rise-1{animation-delay:.05s}
-.rise-2{animation-delay:.1s}
+/* 261204 B안: 떠오르며 나타나기가 '로딩 중'처럼 느껴져 짧고 옅게(위치 이동·시차 최소) */
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.rise{animation:rise .18s ease-out both}
+.rise-1{animation-delay:.03s}
+.rise-2{animation-delay:.06s}
+
+/* 261204 페이지 이동 스켈레톤 — 누르는 즉시 다음 화면 모양의 회색 뼈대 (app.js showSkel) */
+.skel{position:fixed;left:0;right:0;bottom:0;z-index:58;background:var(--paper);opacity:0;animation:skIn .12s .08s ease-out forwards}
+@keyframes skIn{to{opacity:1}}
+.sk-in{max-width:var(--maxw);margin:0 auto;padding:12px 20px;display:flex;flex-direction:column;gap:12px}
+.skel i{display:block;width:100%;border-radius:10px;background:linear-gradient(90deg,#F0F1F3 25%,#E6E8EB 40%,#F0F1F3 60%) 0 0/300% 100%;animation:skSh 1.2s ease-in-out infinite}
+.skel .sk-t{height:16px;border-radius:7px}
+.skel .sk-box{border-radius:22px}
+.skel .sk-hero{border-radius:30px;margin-top:4px}
+.skel .sk-tabs{height:36px;width:70%;border-radius:12px}
+.skel .sk-img{width:56%;margin:10px auto 8px;border-radius:24px}
+.skel.sk-home .sk-t{margin-left:auto;margin-right:auto}
+.skel .sk-dot{width:64px;border-radius:50%;margin:28px auto 6px}
+.skel.sk-done .sk-t{margin-left:auto;margin-right:auto}
+.skel.sk-search .sk-box{margin-top:10px;border-radius:16px}
+@keyframes skSh{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.skel i{animation:none}}
 
 @media (max-width:380px){
   .dj2-name{font-size:19px}
