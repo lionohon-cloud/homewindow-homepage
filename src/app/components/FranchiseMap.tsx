@@ -3,7 +3,10 @@
  * 시안: 01. 홈페이지/260928 가맹점 지도 시안/가맹점지도_시안.html
  * 데이터: /api/franchise/list (ERP 업체 마스터 vendors, type=franchise). 상호는 ERP 이름을 그대로 쓴다 (261008).
  * 핀·목록은 선택이 서로 연동되고, 카드를 누르면 "인증 가맹점" 인증서가 뜬다 (261002).
- * 공개 항목은 프로필 사진·사업자등록번호·담당 지역뿐 — 연락처·주소·대표자는 싣지 않는다(data/franchises.ts 참고).
+ * 공개 항목은 사업자등록번호·담당 지역뿐 — 연락처·주소·대표자는 싣지 않는다(data/franchises.ts 참고).
+ * 261207 — 대리점 / 가맹점 탭 두 개로 나눔(목록·핀이 탭을 따른다). 프로필 사진은 더 보이지 않는다.
+ *   구분은 data/franchises.ts 의 kindOf: ERP 구분 값(kind)이 오면 그 값, 없으면 상호로 임시 판정
+ *   (「청암홈윈도우 N호점」 = 가맹점, 그 밖의 개인 상호 = 대리점).
  *
  * 지도는 남쪽에서 북쪽을 내려다보는 40° 원근 + 두께(흰 입체).
  * d3-geo 를 새로 들이지 않도록 경로는 미리 계산해 둔 franchise-map.json 을 쓰고
@@ -11,14 +14,18 @@
  * 각도·크기를 바꾸려면 시안에서 다시 추출해야 한다.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BadgeCheck, UserRound } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
 import certBg from "@/assets/franchise-cert-bg.webp";
 import dealerCertBg from "@/assets/dealer-cert-bg.webp"; // 261123 대리점 인증서 (가맹점 양식에서 문구만 바꿈 — 01. 홈페이지/261123 대리점 명칭 변경/make_cert.py)
 import { useScrollLock } from "@/lib/useScrollLock";
-import { SAMPLE_FRANCHISES, maskName, type Franchise } from "../data/franchises";
+import { SAMPLE_FRANCHISES, maskName, kindOf, type Franchise, type StoreKind } from "../data/franchises";
 
-/** 261123 점포마다 대리점·가맹점이 섞여 있다 — ERP 계약 형태(storeKind)가 dealer 면 대리점, 아니면 가맹점 */
-const kindLabel = (f: Franchise) => (f.kind === "dealer" ? "대리점" : "가맹점");
+/** 탭 순서 — 대리점이 먼저(전환 방향·표기 순서와 같다) */
+const KIND_TABS: { kind: StoreKind; label: string }[] = [
+  { kind: "dealer", label: "대리점" },
+  { kind: "franchise", label: "가맹점" },
+];
+const kindLabel = (f: Franchise) => (kindOf(f) === "dealer" ? "대리점" : "가맹점");
 
 interface MapData {
   W: number;
@@ -102,6 +109,17 @@ export function FranchiseMap() {
     return () => io.disconnect();
   }, [inView, map]);
   const franchises = useFranchises();
+  // 261207 대리점 / 가맹점 탭. 고르기 전에는 대리점(없으면 가맹점)
+  const [tabPick, setTabPick] = useState<StoreKind | null>(null);
+  const counts = useMemo(() => {
+    const c: Record<StoreKind, number> = { dealer: 0, franchise: 0 };
+    (franchises ?? []).forEach((f) => c[kindOf(f)]++);
+    return c;
+  }, [franchises]);
+  const tab: StoreKind = tabPick && counts[tabPick] ? tabPick : counts.dealer ? "dealer" : "franchise";
+  const hasBoth = counts.dealer > 0 && counts.franchise > 0;
+  // 지금 탭의 점포만 — 핀·목록·꽂히는 순서가 모두 이것을 쓴다
+  const shown = useMemo(() => (franchises ?? []).filter((f) => kindOf(f) === tab), [franchises, tab]);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null); // 선택한 가맹점 id
   const listRef = useRef<HTMLDivElement>(null);
@@ -114,7 +132,7 @@ export function FranchiseMap() {
 
   const pins = useMemo(() => {
     if (!map || !franchises) return [];
-    return franchises
+    return shown
       .map((f) => {
         const ll = f.lat != null && f.lng != null ? ([f.lng, f.lat] as [number, number]) : f.area ? map.centers[f.area] : undefined;
         if (!ll) return null;
@@ -130,7 +148,7 @@ export function FranchiseMap() {
       })
       // 먼(북쪽) 핀부터 → 가까운 핀이 위에. 겹친 핀은 앞 번호가 위에
       .sort((a, b) => a.y - b.y || b.stack - a.stack);
-  }, [map, franchises]);
+  }, [map, franchises, shown]);
 
   const selectedPin = pins.find((p) => p.f.id === selected) ?? null;
   useEffect(() => {
@@ -139,15 +157,15 @@ export function FranchiseMap() {
     return () => clearTimeout(t);
   }, [inView, pins.length]);
   // 꽂히는 순서 = 목록 순서(호점 번호순 → 번호 없는 업체는 이름순, API 에서 정렬해 온다)
-  const orderOf = useMemo(() => new Map((franchises ?? []).map((f, i) => [f.id, i])), [franchises]);
+  const orderOf = useMemo(() => new Map(shown.map((f, i) => [f.id, i])), [shown]);
 
   const rows = useMemo(
     () =>
-      (franchises ?? []).filter(
+      shown.filter(
         (f) =>
           !query || `${f.name} ${f.region ?? ""} ${f.area ?? ""}`.includes(query),
       ),
-    [franchises, query],
+    [shown, query],
   );
 
   // 운영에서 데이터가 없으면 블록 자체를 숨긴다
@@ -172,11 +190,41 @@ export function FranchiseMap() {
     /* id: 개인정보처리방침 「가맹점 목록 보기」 링크가 여기로 온다 (261116) */
     <div id="franchise-list" className="mt-12 md:mt-16 scroll-mt-20" aria-label="전국 대리점·가맹점">
 
+      {/* 261207 대리점 / 가맹점 탭 — 한쪽만 있으면 탭 없이 그 목록만 보인다 */}
+      {hasBoth && (
+        <div role="tablist" aria-label="대리점·가맹점 구분" className="mb-5 md:mb-6 grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[#232325] border border-[#333] max-w-[480px] mx-auto md:max-w-none md:w-[360px] md:mx-0">
+          {KIND_TABS.map(({ kind, label }) => {
+            const on = tab === kind;
+            return (
+              <button
+                key={kind}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => {
+                  if (on) return;
+                  setTabPick(kind);
+                  setSelected(null);
+                  setQuery("");
+                  listRef.current?.scrollTo({ top: 0 });
+                }}
+                className={`h-11 rounded-xl text-[15px] font-bold cursor-pointer transition-colors flex items-center justify-center gap-1.5 ${
+                  on ? "bg-white text-[#222]" : "text-[#9a9aa0] hover:text-[#ddd]"
+                }`}
+              >
+                {label}
+                <span className={`text-[13px] font-semibold tabular-nums ${on ? "text-[#D22727]" : "text-[#6f6f75]"}`}>{counts[kind]}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       <div className="grid md:grid-cols-[1.08fr_.92fr] gap-8 md:gap-5 md:items-stretch">
       {/* 지도 */}
       <div ref={mapBoxRef} className={`relative w-full max-w-[480px] mx-auto md:max-w-none ${inView ? "fm-in" : ""} ${dropDone ? "fm-done" : ""}`} style={{ aspectRatio: `${VIEW[2]} / ${VIEW[3]}` }}>
         {map && (
-          <svg viewBox={VIEW.join(" ")} className="w-full h-full overflow-visible" role="img" aria-label="전국 대리점·가맹점 지도">
+          <svg viewBox={VIEW.join(" ")} className="w-full h-full overflow-visible" role="img" aria-label={`전국 ${tab === "dealer" ? "대리점" : "가맹점"} 지도`}>
             <defs>
               {/* 윗면 원근감: 먼 북쪽은 밝은 회색 → 가까운 남쪽(남해안·제주)은 흰색.
                   화면 좌표 기준(userSpaceOnUse) — 북쪽 끝 y≈30, 남해안 y≈470 */}
@@ -280,7 +328,6 @@ export function FranchiseMap() {
                 selected === f.id ? "border-[#D22727] bg-[#2f2626]" : "border-[#333] bg-[#2b2b2b] hover:border-[#555]"
               }`}
             >
-              <Avatar f={f} size={46} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <span className="truncate text-[15px] font-bold text-white">{f.name}</span>
@@ -298,22 +345,6 @@ export function FranchiseMap() {
 
       <CertModal f={cert} onClose={() => setCert(null)} />
     </div>
-  );
-}
-
-/** 원형 프로필 — 사진이 없으면 기본 아이콘 */
-function Avatar({ f, size, light }: { f: Franchise; size: number; light?: boolean }) {
-  return (
-    <span
-      className={`shrink-0 rounded-full overflow-hidden flex items-center justify-center ${light ? "bg-[#f0f0f2] ring-1 ring-[#e2e2e6]" : "bg-[#3a3a3d] ring-1 ring-[#4a4a4e]"}`}
-      style={{ width: size, height: size }}
-    >
-      {f.photo ? (
-        <img src={f.photo} alt={f.name} className="w-full h-full object-cover" loading="lazy" decoding="async" />
-      ) : (
-        <UserRound className={light ? "text-[#b5b5bb]" : "text-[#77777d]"} style={{ width: size * 0.5, height: size * 0.5 }} />
-      )}
-    </span>
   );
 }
 
@@ -346,7 +377,7 @@ function CertModal({ f, onClose }: { f: Franchise | null; onClose: () => void })
         {/* 261109 본사 도장을 양식 이미지에 합쳐 구웠다(도장 원본은 저장소에 없음, 지름 150px).
             쉽게 저장되지 않게 우클릭·끌어서 저장을 막는다 */}
         <img
-          src={f.kind === "dealer" ? dealerCertBg : certBg}
+          src={kindOf(f) === "dealer" ? dealerCertBg : certBg}
           alt={`청암홈윈도우 ${kindLabel(f)} 인증서`}
           className="absolute inset-0 w-full h-full rounded-md select-none pointer-events-none"
           draggable={false}
@@ -389,7 +420,6 @@ function PinPlate({ pin, onClose, onCert }: { pin: { f: Franchise; x: number; y:
       <div className="relative bg-white rounded-xl shadow-[0_8px_24px_rgba(0,0,0,.35)] px-3 py-3 text-left">
         <button type="button" onClick={onClose} aria-label="닫기" className="absolute top-1 right-1 w-7 h-7 flex items-center justify-center text-[#999] text-[18px] leading-none cursor-pointer">×</button>
         <div className="flex items-center gap-2.5 pr-5">
-          <Avatar f={f} size={38} light />
           <div className="min-w-0">
             <p className="text-[14px] font-extrabold text-[#222] truncate">{f.name}</p>
             {f.bizNo && <p className="text-[11.5px] text-[#888] tabular-nums whitespace-nowrap">사업자등록번호 {f.bizNo}</p>}
