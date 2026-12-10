@@ -7,6 +7,7 @@ import {
   resolveMeshConsultChoice,
   type MeshConsultChoice,
 } from "@/lib/meshReferral";
+import { useScrollLock } from "@/lib/useScrollLock";
 
 /**
  * 상담배정 제도 — W2 2단계 접수 팝업 (시군구 개편 2026-07-10).
@@ -105,6 +106,8 @@ export function ConsultRegionFieldModal({
   const [directText, setDirectText] = useState("");
   const [meshConfirmMode, setMeshConfirmMode] = useState(false);
 
+  /* 261210 팝업이 떠 있는 동안 뒤 페이지 스크롤 잠금(사용자 지시: 모달 뜨면 뒤 스크롤 전부 막기) */
+  useScrollLock(isOpen);
   if (!isOpen) return null;
 
   const reset = () => {

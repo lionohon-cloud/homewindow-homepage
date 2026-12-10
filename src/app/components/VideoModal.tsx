@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { X } from "lucide-react";
+import { useScrollLock } from "@/lib/useScrollLock";
 
 interface VideoModalProps {
   isOpen: boolean;
@@ -9,6 +10,8 @@ interface VideoModalProps {
 }
 
 export function VideoModal({ isOpen, onClose, youtubeId, title }: VideoModalProps) {
+  /* 261210 팝업이 떠 있는 동안 뒤 페이지 스크롤 잠금(사용자 지시: 모달 뜨면 뒤 스크롤 전부 막기) */
+  useScrollLock(isOpen);
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";

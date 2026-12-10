@@ -4,6 +4,7 @@ import imgNormal from '@/assets/tempered-break-normal.webp';
 import imgToughened from '@/assets/tempered-break-toughened.webp';
 import { Easing as E, track } from './motionEngine';
 import { useScene } from './useScene';
+import { useCompareDrag } from '@/lib/useCompareDrag';
 
 /**
  * 일반 유리 vs 강화유리 파손 형태 비교.
@@ -18,12 +19,14 @@ import { useScene } from './useScene';
  *                  사진의 다른 곳은 반응하지 않고, 세로 스와이프는 페이지 스크롤로 간다.
  *         · 마우스 — 예전처럼 아무 곳이나 누르고 끌면 움직인다.
  *         · 키보드 — 보이지 않는 range 입력(sr-only)으로 ←/→ 조작 그대로.
+ *
+ * 261207 — 띠에 touch-none 이 걸려 있어, 화면을 내리던 손가락이 띠에 닿으면 스크롤이 멈추고 막대가 잡혔다.
+ *   이제 띠를 잡고 가로로 밀 때만 움직이고, 세로로 쓸면 띠 위에서도 페이지가 내려간다(useCompareDrag).
  */
 export function GlassBreakSlider() {
   const [position, setPosition] = useState(50);
   const rootRef = useRef<HTMLDivElement>(null);
   const teasingRef = useRef(true);
-  const draggingRef = useRef(false);
 
   useScene(
     rootRef,
@@ -44,44 +47,16 @@ export function GlassBreakSlider() {
      StrictMode 는 개발 중 마운트→언마운트→재마운트를 하는데, ref 는 그 사이에도
      살아남아 재마운트 뒤 티저가 영구히 꺼져 버린다. 티저는 사용자가 만졌을 때만 멈춘다. */
 
-  const moveTo = (clientX: number) => {
-    const root = rootRef.current;
-    if (!root) return;
-    const r = root.getBoundingClientRect();
-    setPosition(Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100)));
-  };
-
-  /* 끌기 시작 — 포인터를 잡아 두면 손가락·마우스가 밖으로 나가도 계속 따라온다.
-     이동·끝 이벤트는 거품으로 루트에 올라오므로 루트에서만 처리한다. */
-  const startDrag = (e: React.PointerEvent<HTMLElement>, jump: boolean) => {
+  const { rootProps, grabProps } = useCompareDrag(rootRef, setPosition, () => {
     teasingRef.current = false;
-    draggingRef.current = true;
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      /* 포인터를 못 잡아도(드문 브라우저) 루트 위에서는 그대로 끌린다 */
-    }
-    if (jump) moveTo(e.clientX);
-  };
-  const endDrag = () => {
-    draggingRef.current = false;
-  };
+  });
 
   return (
     <div
       ref={rootRef}
       className="relative w-full h-[250px] md:h-[350px] rounded-xl overflow-hidden shadow-lg border border-[#eee] select-none"
       /* 마우스만 아무 곳이나 눌러 옮길 수 있다. 터치는 아래 디바이더 띠에서만 시작한다. */
-      onPointerDown={(e) => {
-        if (e.pointerType !== 'mouse') return;
-        startDrag(e, true);
-      }}
-      onPointerMove={(e) => {
-        if (draggingRef.current) moveTo(e.clientX);
-      }}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
-      onDragStart={(e) => e.preventDefault()}
+      {...rootProps}
     >
       {/* 아래 레이어 — 일반 유리.
           isolate 로 자체 쌓임 맥락을 만든다. 없으면 안쪽 캡션의 z-10 이 이 레이어를 뚫고
@@ -139,17 +114,14 @@ export function GlassBreakSlider() {
         </div>
       </div>
 
-      {/* 잡는 띠 — 디바이더를 따라다니는 폭 48px 투명 영역. 여기서만 터치로 끌 수 있다.
-          touch-none 은 이 띠에만 — 가로로 끄는 동안 페이지가 같이 움직이지 않게. 나머지 사진 위는 평소처럼 스크롤된다. */}
+      {/* 잡는 띠 — 디바이더를 따라다니는 폭 48px 투명 영역. 터치는 여기를 잡고 가로로 밀 때만 움직인다.
+          세로로 쓸면 페이지 스크롤로 넘어간다(grabProps 의 touch-action: pan-y). */}
       <div
         data-slider-grab
         aria-hidden="true"
-        className="absolute top-0 bottom-0 w-12 -translate-x-1/2 z-20 cursor-ew-resize touch-none"
-        style={{ left: `${position}%` }}
-        onPointerDown={(e) => {
-          e.stopPropagation();
-          startDrag(e, false);
-        }}
+        className="absolute top-0 bottom-0 w-12 -translate-x-1/2 z-20 cursor-ew-resize"
+        {...grabProps}
+        style={{ ...grabProps.style, left: `${position}%` }}
       />
 
       {/* 키보드·스크린리더용 — 화면에는 안 보이고 포인터도 받지 않는다 */}

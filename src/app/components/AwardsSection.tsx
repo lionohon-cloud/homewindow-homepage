@@ -1,12 +1,12 @@
-import image_aaf07d2b78aefbacd9977f2f1a8f38cb77267ac7 from 'figma:asset/aaf07d2b78aefbacd9977f2f1a8f38cb77267ac7.png'
+import image_aaf07d2b78aefbacd9977f2f1a8f38cb77267ac7 from 'figma:asset/aaf07d2b78aefbacd9977f2f1a8f38cb77267ac7.webp'
 import { motion } from "motion/react";
 // import useEmblaCarousel from "embla-carousel-react";
 // import AutoScroll from "embla-carousel-auto-scroll";
 import { Award, BadgeCheck, HeartHandshake, Home, Trophy } from "lucide-react";
-// import imgAward1 from "figma:asset/62e80a07fe09f7c67b19b27a2756f537d3580612.png";
-// import imgAward2 from "figma:asset/36f2636135c2b0d3902c5fdaf3bb85ce8a4933a3.png";
-// import imgAward3 from "figma:asset/1b594842be2f39dbf04c5356be99b8a6c04fa3c3.png";
-import certShelfImg from "figma:asset/a3f18d2e5224ae03e1ae0a11ce8a38abf9c83901.png";
+// import imgAward1 from "figma:asset/62e80a07fe09f7c67b19b27a2756f537d3580612.webp";
+// import imgAward2 from "figma:asset/36f2636135c2b0d3902c5fdaf3bb85ce8a4933a3.webp";
+// import imgAward3 from "figma:asset/1b594842be2f39dbf04c5356be99b8a6c04fa3c3.webp";
+import certShelfImg from "figma:asset/a3f18d2e5224ae03e1ae0a11ce8a38abf9c83901.webp";
 
 // const originalAwards = [
 //   { img: imgAward1, text: "한국토지주택공사 격려장" },

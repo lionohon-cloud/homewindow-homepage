@@ -9,6 +9,7 @@ import { HoneypotField } from "@/lib/HoneypotField";
 import { useVisualViewport } from "@/lib/useVisualViewport";
 import { ConsultAlert } from "./ConsultAlert";
 import { PRIVACY_CONSENT_LABEL, PrivacyConsentModal } from "./PrivacyConsent";
+import { useScrollLock } from "@/lib/useScrollLock";
 
 /**
  * 화면에 보이는 입력칸에 포커스한다.
@@ -31,6 +32,8 @@ export function BottomBar({ compact = false }: { compact?: boolean } = {}) {
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showMobilePopup, setShowMobilePopup] = useState(false);
+  /* 261210 팝업이 떠 있는 동안 뒤 페이지 스크롤 잠금(사용자 지시: 모달 뜨면 뒤 스크롤 전부 막기) */
+  useScrollLock(showMobilePopup);
   /* 키패드가 가리지 않도록 실제 보이는 영역을 잡는다 */
   const visible = useVisualViewport(showMobilePopup);
 

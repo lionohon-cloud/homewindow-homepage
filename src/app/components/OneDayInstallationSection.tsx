@@ -2,10 +2,10 @@ import { motion, AnimatePresence } from "motion/react";
 import { Shield, Hammer, Maximize2, CheckCircle, BadgeCheck, HelpCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { StepInfoModal } from "./StepInfoModal";
-import step1Image from "figma:asset/f542cc9df71ad6db9a38cd83c1a289084acc5df6.png";
-import step2Image from "figma:asset/8eacb420031f09e6ec0cb30eb5ac3fb1b52a2aa7.png";
-import step3Image from "figma:asset/bc0af9d28b7340a90849deb8072aa8300ddaf7b0.png";
-import step4Image from "figma:asset/d37da380b542af5e9d64a3a01108077e5b23e0ee.png";
+import step1Image from "figma:asset/f542cc9df71ad6db9a38cd83c1a289084acc5df6.webp";
+import step2Image from "figma:asset/8eacb420031f09e6ec0cb30eb5ac3fb1b52a2aa7.webp";
+import step3Image from "figma:asset/bc0af9d28b7340a90849deb8072aa8300ddaf7b0.webp";
+import step4Image from "figma:asset/d37da380b542af5e9d64a3a01108077e5b23e0ee.webp";
 
 export function OneDayInstallationSection() {
   const [isMorning, setIsMorning] = useState(true);

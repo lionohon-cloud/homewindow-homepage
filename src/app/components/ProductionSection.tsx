@@ -1,7 +1,7 @@
 import { motion, useInView } from "motion/react";
 import { Factory, Award } from "lucide-react";
 // 260714: 5835px·21MB PNG → 1920px·572KB JPEG (배경 이미지 최적화)
-import factoryBg from "../../assets/production-factory.jpeg";
+import factoryBg from "../../assets/production-factory.webp";
 import { useState, useEffect, useRef } from "react";
 
 export function ProductionSection() {

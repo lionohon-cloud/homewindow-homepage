@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useNavigate, useLocation } from "react-router";
 import { Phone, Handshake } from "lucide-react";
@@ -12,6 +12,7 @@ import {
 import { useDday } from "@/lib/dday";
 import { scrollToSection as scrollToEl } from "@/lib/scrollToSection";
 import logo from "@/assets/logo-gnb.svg";
+import { useScrollLock } from "@/lib/useScrollLock";
 
 interface NavigationProps {
   onMenuClick?: () => void;
@@ -33,6 +34,9 @@ const sections = [
   { id: "safety", label: "방충망" },
   { id: "installation", label: "원데이 시공" },
   { id: "warranty", label: "업계 최장 15년 보증" },
+  /* 261209 — 15년 보증 섹션 안에 있는 지도·목록을 메뉴에서는 따로 한 섹션으로 친다(화면은 그대로 한 섹션).
+     id 는 FranchiseMap 의 바깥 칸. 운영에서 목록이 비어 그 칸이 없으면 누를 때 15년 보증으로 간다(scrollToSection) */
+  { id: "franchise-list", label: "대리점·가맹점 찾기" },
   { id: "review", label: "시공 후기" },
   { id: "corporate", label: "사회공헌활동" },
 ];
@@ -54,6 +58,7 @@ const desktopMenuItems: DesktopMenuItem[] = [
   { type: "section", id: "event", label: "이벤트" },
   { type: "section", id: "production", label: "제작공장" },
   { type: "section", id: "warranty", label: "15년보증" },
+  { type: "section", id: "franchise-list", label: "대리점·가맹점 찾기" }, // 261209
   ...(REVIEW_LIVE
     ? [{ type: "section" as const, id: "review", label: "시공후기" }]
     : []),
@@ -66,7 +71,9 @@ export function Navigation({ onMenuClick }: NavigationProps) {
   const dday = useDday(); // 종료일은 src/lib/dday.ts 의 PROMO_END 한 곳에서 관리
   const location = useLocation();
   const [showNav, setShowNav] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  /* 261209 — 직전 스크롤 위치는 state 가 아니라 ref. state 면 스크롤 한 프레임마다 메뉴 전체가 다시 그려지고
+     스크롤 감지도 매번 떼었다 붙였다 해서 휴대폰에서 버벅였다. */
+  const lastScrollY = useRef(0);
   const [activeSection, setActiveSection] = useState("hero");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isEstimateModalOpen, setIsEstimateModalOpen] = useState(false);
@@ -92,9 +99,11 @@ export function Navigation({ onMenuClick }: NavigationProps) {
   useEffect(() => {
     if (!isConsultationOpen) return;
     setShowNav(true);
-    setLastScrollY(window.scrollY);
+    lastScrollY.current = window.scrollY;
   }, [isConsultationOpen]);
 
+  /* 261210 팝업이 떠 있는 동안 뒤 페이지 스크롤 잠금(사용자 지시: 모달 뜨면 뒤 스크롤 전부 막기) */
+  useScrollLock(isMobileMenuOpen);
   // 모바일 사이드 메뉴 열려있는 동안 body 스크롤 잠금
   // (iOS Safari scroll chaining + 메뉴 바깥 터치 둘 다 차단)
   useEffect(() => {
@@ -131,63 +140,79 @@ export function Navigation({ onMenuClick }: NavigationProps) {
     return () => observer.disconnect();
   }, []);
 
+  /* 스크롤 감지 — 261209 휴대폰 버벅임 정리.
+     예전: 매 프레임 메뉴 다시 그리기(직전 위치 state) + 섹션 20여 개 getBoundingClientRect.
+     히어로가 같은 프레임에 모양을 바꾼 직후에 위치를 재면 브라우저가 긴 페이지 전체 배치를 그 자리에서
+     다시 계산해야 해서(강제 레이아웃) 휴대폰에서 프레임이 밀렸다.
+     지금: 섹션 위치는 페이지 높이가 바뀔 때만 재 두고(문서 기준 top), 스크롤 땐 숫자 비교만 한다.
+     show/active 는 값이 바뀔 때만 set 한다. */
+  const isNavigatingRef = useRef(isNavigating);
+  isNavigatingRef.current = isNavigating;
+  const showNavRef = useRef(showNav); // 다른 곳(상담창 열기)에서 바꾼 값도 따라가게
+  showNavRef.current = showNav;
   useEffect(() => {
     let ticking = false;
+    let tops: { id: string; top: number }[] = [];
+    let heroBottom = -1;
+    let active = "hero";
+    const measure = () => {
+      const y = window.scrollY;
+      tops = sections
+        .map(({ id }) => {
+          const el = document.getElementById(id);
+          return el ? { id, top: el.getBoundingClientRect().top + y } : null;
+        })
+        .filter((v): v is { id: string; top: number } => !!v);
+      const heroEl = window.location.pathname === "/" ? document.getElementById("hero") : null;
+      heroBottom = heroEl ? heroEl.getBoundingClientRect().bottom + y : -1;
+    };
+    measure();
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(document.body);
 
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const currentScrollY = window.scrollY;
-          
-          // 네비게이션 클릭 직후에는 숨김 로직 무시
-          /* 260917 — 히어로(스크롤 스토리)가 화면 맨 위를 덮고 있는 동안은 GNB 를 숨기지 않는다.
-             히어로는 한 번 내릴 때마다 장면이 넘어가며 스크롤 위치가 계속 내려가서, 예전 규칙이면
-             첫 장면부터 GNB 가 사라졌다. 히어로 아래끝이 GNB 높이(약 71px)보다 아래에 있으면 "히어로 안" 으로 본다.
-             히어로를 지나 본문으로 가면 아래 원래 규칙(내리면 숨김·올리면 보임)을 따른다. */
-          const heroEl = window.location.pathname === "/" ? document.getElementById("hero") : null;
-          const inHero = !!heroEl && heroEl.getBoundingClientRect().bottom > 80;
-          if (inHero) {
-            setShowNav(true);
-          } else if (!isNavigating) {
-            // 모바일 네비게이션 show/hide 로직
-            if (currentScrollY > lastScrollY && currentScrollY > 100) {
-              setShowNav(false);
-            } else {
-              setShowNav(true);
-            }
-          }
-          
-          setLastScrollY(currentScrollY);
-          
-          // 현재 활성 섹션 감지
-          let currentSection = "hero";
-
-          // 역순으로 순회하여 화면 상단을 지난 섹션 중 가장 마지막 것을 찾기
-          for (let i = sections.length - 1; i >= 0; i--) {
-            const { id } = sections[i];
-            const element = document.getElementById(id);
-            if (element) {
-              const rect = element.getBoundingClientRect();
-              // 섹션의 상단이 화면 중앙보다 위에 있으면 현재 섹션으로 설정
-              if (rect.top <= window.innerHeight / 2) {
-                currentSection = id;
-                break;
-              }
-            }
-          }
-
-          setActiveSection(currentSection);
-          
-          ticking = false;
-        });
-
-        ticking = true;
+    const update = () => {
+      const y = window.scrollY;
+      /* 260917 — 히어로(스크롤 스토리)가 화면 맨 위를 덮고 있는 동안은 GNB 를 숨기지 않는다.
+         히어로 아래끝이 GNB 높이(약 71px)보다 아래에 있으면 "히어로 안" 으로 본다.
+         히어로를 지나 본문으로 가면 원래 규칙(내리면 숨김·올리면 보임)을 따른다. */
+      const shown = showNavRef.current;
+      let show = shown;
+      if (heroBottom - y > 80) show = true;
+      else if (!isNavigatingRef.current) show = !(y > lastScrollY.current && y > 100);
+      if (show !== shown) {
+        showNavRef.current = show;
+        setShowNav(show);
       }
+      lastScrollY.current = y;
+
+      // 현재 활성 섹션 — 화면 가운데를 지난 섹션 중 가장 마지막 것
+      const mid = y + window.innerHeight / 2;
+      let cur = "hero";
+      for (let i = tops.length - 1; i >= 0; i--) {
+        if (tops[i].top <= mid) {
+          cur = tops[i].id;
+          break;
+        }
+      }
+      if (cur !== active) {
+        active = cur;
+        setActiveSection(cur);
+      }
+      ticking = false;
+    };
+    const handleScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY, isNavigating]);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("scroll", handleScroll);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const scrollToSection = (id: string) => {
     // 메인 페이지가 아닌 곳에 있으면 메인으로 이동 후 스크롤
@@ -197,10 +222,11 @@ export function Navigation({ onMenuClick }: NavigationProps) {
       setIsMobileMenuOpen(false);
       return;
     }
-    const element = document.getElementById(id);
+    const element = document.getElementById(id) ?? (id === "franchise-list" ? document.getElementById("warranty") : null);
     if (element) {
       // 260928 — 가는 도중 위쪽 이미지가 불러와져 목표가 밀려도 끝까지 따라간다 (가끔 원데이에서 멈추던 문제)
-      scrollToEl(element);
+      // 지도 칸은 위 여백이 없어서(섹션 중간) 상단 메뉴 높이만큼 띄워 맞춘다
+      scrollToEl(element, { offset: element.id === "franchise-list" ? 88 : 0 });
       // 모바일 메뉴 닫기
       setIsMobileMenuOpen(false);
       // 네비게이션 중복 방지
@@ -224,7 +250,7 @@ export function Navigation({ onMenuClick }: NavigationProps) {
             animate={{ y: 0 }}
             exit={{ y: -100 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="hidden min-[1550px]:block fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-[#eaeaea] shadow-sm"
+            className="hidden min-[1550px]:block fixed top-0 left-0 right-0 z-50 bg-white/95 border-b border-[#eaeaea] shadow-sm"
           >
             <div className="max-w-screen-xl mx-auto px-6 md:px-10">
               <div className="flex items-center justify-between h-[70px]">
@@ -328,7 +354,7 @@ export function Navigation({ onMenuClick }: NavigationProps) {
             animate={{ y: 0 }}
             exit={{ y: -100 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="min-[1550px]:hidden fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-[#eaeaea] shadow-sm"
+            className="min-[1550px]:hidden fixed top-0 left-0 right-0 z-50 bg-white/95 border-b border-[#eaeaea] shadow-sm"
           >
             <div className="flex items-center justify-between h-[60px] px-6">
               {/* 로고 */}

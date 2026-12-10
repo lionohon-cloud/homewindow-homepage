@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import imgBefore1 from "figma:asset/77c9545bdd5bfc576a2227956e537cb57564b88c.png";
-import imgAfter1 from "figma:asset/e24e47bb4b16e8b7b1d2a3b1ac9f35c4ddf8adf9.png";
-import imgBefore2 from "figma:asset/145b2342ad7b2f0b9cc02f714c799ea3f60d8875.png";
-import imgAfter2 from "figma:asset/018d605b03b3094495e9aa9cd275fa76dcb5e5f9.png";
-import imgBefore3 from "figma:asset/d81d7eb5d63fcdb636d782cd4581e6eeb812dcb7.png";
-import imgAfter3 from "figma:asset/52087e45ac15575d2505231c847a04cec635c333.png";
-import imgBefore4 from "figma:asset/5f638a71a955d4250a2852235649c8254b93046b.png";
-import imgAfter4 from "figma:asset/aca321c3ed53caaed6851f9407929680b23ed31f.png";
+/* 261209 원본 PNG(4032×2268, 장당 최대 13MB)를 그대로 쓰고 있어 첫 화면에서 58MB 를 받고,
+   휴대폰은 이걸 푸느라 스크롤까지 끌렸다 → 긴 변 1440px webp 로 줄이고 화면 가까이 올 때 받는다 */
+import imgBefore1 from "../../assets/ba-1-before.webp";
+import imgAfter1 from "../../assets/ba-1-after.webp";
+import imgBefore2 from "../../assets/ba-2-before.webp";
+import imgAfter2 from "../../assets/ba-2-after.webp";
+import imgBefore3 from "../../assets/ba-3-before.webp";
+import imgAfter3 from "../../assets/ba-3-after.webp";
+import imgBefore4 from "../../assets/ba-4-before.webp";
+import imgAfter4 from "../../assets/ba-4-after.webp";
 
 const beforeAfterSets = [
   { before: imgBefore1, after: imgAfter1 }, // Set 1 - 기존 피그마 이미지
@@ -52,6 +54,8 @@ export function BeforeAfterSlider() {
                   <img
                     src={set.before}
                     alt={`시공 전 ${index + 1}`}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute bottom-0 left-0 right-0 bg-white h-[40px] flex items-center justify-center">
@@ -68,6 +72,8 @@ export function BeforeAfterSlider() {
                   <img
                     src={set.after}
                     alt={`시공 후 ${index + 1}`}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute bottom-0 left-0 right-0 bg-[#D22727] h-[40px] flex items-center justify-center">

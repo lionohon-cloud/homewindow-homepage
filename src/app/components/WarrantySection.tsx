@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 // 260923 가맹전환 — A/S 문의 번호(본사) 뺀 새 보증마크
-import warrantyMark from "@/assets/warranty-mark-15y.png";
-import serviceMap from "figma:asset/b1e625139de58ae38ac57e9487f92a224a0cd168.png";
+import warrantyMark from "@/assets/warranty-mark-15y.webp";
+import serviceMap from "figma:asset/b1e625139de58ae38ac57e9487f92a224a0cd168.webp";
 import { useState } from "react";
 import { WarrantyModal } from "./WarrantyModal";
 import { FranchiseMap } from "./FranchiseMap";
@@ -58,11 +58,10 @@ export function WarrantySection() {
               transition={{ duration: 0.5, delay: 0.2 }}
               className="text-[#999] text-[16px] md:text-[18px] leading-[26px] break-keep"
             >
-              <p className="mb-4">
-                창호는 한 번 바꾸면 10년 이상을 씁니다. 타사 대비 <span className="text-[#eee] font-bold">평균 3배 이상 긴 보증 기간</span>으로 오래 안심하실 수 있습니다.
-              </p>
+              {/* 261207 — 시공·A/S 를 누가 맡는지는 여기서 말하지 않는다. 15년 보증만 강조 (지시).
+                  261209 — "제품 보증은 본사가 직접 책임" 한 줄도 뺐다. 이 문단 하나만 남긴다. */}
               <p>
-                제품 보증은 청암홈윈도우 본사가 책임지고, <span className="text-[#eee] font-bold">시공과 A/S는 계약하신 지역 대리점·가맹점</span>이 맡습니다. 시공 후 문제가 생기면 계약하신 대리점·가맹점으로 문의해 주세요.
+                창호는 한 번 바꾸면 10년 이상을 씁니다. 타사 대비 <span className="text-[#eee] font-bold">평균 3배 이상 긴 보증 기간</span>으로 오래 안심하실 수 있습니다.
               </p>
             </motion.div>
           </div>
@@ -212,17 +211,6 @@ export function WarrantySection() {
               품질보증기간 자세히보기 &gt;
             </button>
           </motion.div>
-
-          {/* Service Subtitle */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-200px" }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="text-[#999] text-[16px] leading-[26px] break-keep mb-6"
-          >
-            제품 보증은 청암홈윈도우 본사가 책임지고, <span className="text-[#eee] font-bold">시공과 A/S는 계약하신 지역 대리점·가맹점</span>이 맡습니다. 시공 후 문제가 생기면 계약하신 대리점·가맹점으로 문의해 주세요.
-          </motion.p>
 
           {SHOW_SERVICE_MAP && (<>
           {/* Service Center Map */}

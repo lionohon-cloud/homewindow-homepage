@@ -93,28 +93,8 @@ function PcText() {
         강화유리 무상 업그레이드
       </T>
 
-      {/* 노란 말풍선 태그 */}
-      <T cx={40.85} cy={76.32} size={0.72} cls="font-extrabold text-[#014ec5]">
-        선착순 EVENT
-      </T>
-
-      {/* 파란 띠 — 쿠폰 아이콘 오른쪽부터. 노란 태그와 왼끝을 맞춘다.
-          "200세대 한정 | 계약금" 은 흰색, "10% 추가 할인" 은 옅은 노랑(#fffbbd). */}
-      <T l={38.14} cy={81.06} size={1.66} cls="font-extrabold text-white">
-        200세대 한정
-        <span className="mx-[1.1cqw] font-normal opacity-60" style={{ fontSize: "1.3cqw" }}>
-          |
-        </span>
-        계약금{" "}
-        <span className="text-[#fffbbd]">
-          <span style={{ fontSize: "2.15cqw" }}>10</span>
-          <span className="ml-[0.12cqw]" style={{ fontSize: "1.3cqw" }}>
-            %
-          </span>{" "}
-          추가 할인
-        </span>
-      </T>
-
+      {/* 261209 「선착순 EVENT · 200세대 한정 · 계약금 10% 추가 할인」 띠 삭제(사용자 지시).
+          띠는 배경에 구워져 있어 글자만 빼고, 띠 자리는 아래 EventPromoBanner 에서 잘라 낸다(PC_CUT). */}
       {/* 하단 안내 — 띠(y 695~777) 아래. 모바일처럼 띠 기준 가운데 정렬이고,
           띠와의 간격은 모바일과 같은 비율(높이의 3.7% ≈ 34px)로 띄웠다.
           띠 중심 x = (828+1884)/2 = 1356 → 49.93% */}
@@ -140,19 +120,27 @@ const MO_VIDEO_BOX = { left: 6.03, top: 52.17, width: 88.06, height: 30.83 };
    이미지에 적힌 내용은 스크린리더·검색엔진이 읽도록 alt 로 옮겼다. */
 const MO_ALT =
   "유리만 강화한 게 아닙니다. 유리도 강화하고 혜택도 강화했습니다. " +
-  "일반유리를 강화유리로, 강화유리 무상 업그레이드. " +
-  "선착순 EVENT 200세대 한정, 계약금 10% 추가 할인.";
+  "일반유리를 강화유리로, 강화유리 무상 업그레이드.";
+
+/* 261209 — 배경 아래쪽에 구워진 「200세대 한정」 띠를 잘라 낸다(사용자 지시).
+   카드 아래 끝(PC 656px · 모바일 995px)과 띠의 노란 태그 위 끝(PC 678px · 모바일 1014px) 사이에서 자르고,
+   잘린 아래는 그 줄 배경색으로 여백을 채운다. 띠를 되살리려면 CUT 을 원래 높이(908 · 1200)로, PAD 를 0 으로. */
+const PC_CUT = 674, PC_PAD = 34, PC_PAD_COLOR = "#ddeafa";
+const MO_CUT = 1010, MO_PAD = 34, MO_PAD_COLOR = "#dfecfc";
 
 export function EventPromoBanner() {
   return (
     <section className="w-full bg-[#f2f8fe] overflow-hidden md:flex md:justify-center" aria-label="강화유리 프로모션">
       {/* PC — 가로형. 2716px 에서 멈추고 그 이상은 양옆이 섹션 배경으로 남는다.
           배경색이 이미지 가장자리색이라 이어 붙은 것처럼 보인다. */}
+      <div className="hidden md:block shrink-0 w-[max(100%,1700px)] max-w-[2716px]">
+      <div className="relative overflow-hidden" style={{ aspectRatio: `2716 / ${PC_CUT}` }}>
       <motion.div
         {...reveal}
         /* 260917 — 가로 3:1 배경에서 내용은 가운데 40% 뿐이라 태블릿~노트북 폭에서 너무 작아졌다.
            최소 1700px 로 잡고 섹션 flex 가운데 정렬(motion 의 transform 과 안 겹치게) — 좁은 화면에선 양옆 여백(배경)만 잘려 나간다. */
-        className="@container hidden md:block relative shrink-0 w-[max(100%,1700px)] max-w-[2716px]"
+        /* 바깥 div 가 폭·잘라내기를 맡는다(261209) */
+        className="@container relative w-full"
       >
         <img
           src={pcBg}
@@ -185,9 +173,15 @@ export function EventPromoBanner() {
           />
         </div>
       </motion.div>
+      </div>
+      {/* 잘라 낸 자리 아래 여백 — 그 줄 배경색 */}
+      <div style={{ aspectRatio: `2716 / ${PC_PAD}`, backgroundColor: PC_PAD_COLOR }} />
+      </div>
 
       {/* 모바일 — 세로형 */}
-      <motion.div {...reveal} className="@container block md:hidden relative w-full">
+      <div className="block md:hidden w-full">
+      <div className="relative overflow-hidden" style={{ aspectRatio: `896 / ${MO_CUT}` }}>
+      <motion.div {...reveal} className="@container relative w-full">
         <img
           src={moImg}
           alt={MO_ALT}
@@ -220,6 +214,9 @@ export function EventPromoBanner() {
           />
         </div>
       </motion.div>
+      </div>
+      <div style={{ aspectRatio: `896 / ${MO_PAD}`, backgroundColor: MO_PAD_COLOR }} />
+      </div>
     </section>
   );
 }

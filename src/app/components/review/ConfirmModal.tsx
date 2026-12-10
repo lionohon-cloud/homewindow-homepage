@@ -1,4 +1,5 @@
 import { CheckCircle2 } from "lucide-react";
+import { useScrollLock } from "@/lib/useScrollLock";
 
 export function ConfirmModal({
   open,
@@ -7,6 +8,8 @@ export function ConfirmModal({
   open: boolean;
   onClose: () => void;
 }) {
+  /* 261210 팝업이 떠 있는 동안 뒤 페이지 스크롤 잠금(사용자 지시: 모달 뜨면 뒤 스크롤 전부 막기) */
+  useScrollLock(open);
   if (!open) return null;
   return (
     <div

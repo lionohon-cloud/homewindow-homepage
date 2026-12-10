@@ -3,19 +3,19 @@
  *
  * 데이터 출처: ERP 업체 마스터(Firestore `vendors`, 화면 /admin/vendors). 시공후기(api/review/list.ts)와
  *   같은 방식으로 ERP Firestore 를 직접 읽는다.
- *   가져오는 업체 = 종류(type)가 'franchise'(가맹점)인 업체 전부 — 업체 마스터의 「가맹점」 탭에 보이는 목록과 같다
- *   (261008 한승우 과장 결정). 그중 계약상태가 「계약완료」(contractStatus === 'active')이고 활성인 업체만 내보낸다
+ *   가져오는 업체 = 종류(type)가 'franchise'(가맹점) 또는 'contractDistributor'(계약대리점)인 업체 전부
+ *   — 업체 마스터의 「가맹점」·「계약대리점」 탭에 보이는 목록과 같다 (261008 · 261210 한승우 과장 결정). 그중 계약상태가 「계약완료」(contractStatus === 'active')이고 활성인 업체만 내보낸다
  *   — 전자계약 서명이 끝나지 않은 지점(계약대기)은 숨김 (261029 한승우 과장 결정). 서명이 끝나면 업체 마스터에서
  *   계약상태를 「계약완료」로 바꿔야 홈페이지에 나온다.
  *   'franchise' 종류는 ERP PR(가맹점 종류 + 탭) 반영 후 생긴다 — 그 전에는 0건 → 화면은 블록을 숨긴다.
  *   - 읽기 권한: vendors 는 익명이 아닌 로그인 사용자만 읽을 수 있다 →
  *     SYSTEM_AUTH_EMAIL / SYSTEM_AUTH_PASSWORD 가 설정돼 있어야 한다(없으면 익명 → 권한 오류 → 500).
  *
- * 대리점·가맹점 구분(kind) — 홈페이지 목록이 탭 두 개로 갈린다 (261123 · 261207):
- *   ① 업체의 storeKind 가 'dealer' / 'franchise' 면 그 값 (ERP 업체 마스터에 새로 생길 칸 — 아직 없음).
- *   ② 없으면 상호로 임시 판정: 「청암홈윈도우 N호점」 = 가맹점, 그 밖의 개인사업자 상호 = 대리점
- *      (261207 한승우 과장 — "제일 큰 차이는 대리점은 개인 상호, 가맹점은 청암홈윈도우 N호점").
- *      같은 규칙이 화면 쪽 src/app/data/franchises.ts kindOf 에도 있다.
+ * 대리점·가맹점 구분(kind) — 홈페이지 목록이 탭 두 개로 갈린다 (261123 · 261207 · 261210):
+ *   ERP 업체 종류 그대로 — type 'franchise' = 가맹점, type 'contractDistributor'(계약대리점) = 홈페이지 「대리점」.
+ *   예외: 계약대리점이어도 상호가 아직 「청암홈윈도우 N호점」이면 가맹점으로 둔다 (261210 한승우 과장 —
+ *    9호점은 계약대리점으로 바뀌는 중이라 서류 처리가 남음). ERP 에서 상호를 대리점 상호로 바꾸면 저절로 대리점으로 옮겨진다.
+ *   화면 쪽 src/app/data/franchises.ts kindOf 의 상호 판정은 kind 가 없는 예시 데이터에만 쓰인다.
  *   호점 번호(no)는 가맹점에서만 뽑는다(번호 없으면 핀에 •). 정렬: 가맹점은 번호순, 대리점은 이름순.
  * 응답은 화이트리스트로만 만든다: name · no · kind · rep(두 번째 글자 가림) · bizNo · region · area.
  *   프로필 사진 주소(photo)는 261207 부터 내보내지 않는다(화면에서 안 씀).
@@ -37,6 +37,9 @@ interface PublicFranchise {
   region?: string;
   area?: string;
 }
+
+/** 가맹점 상호 「청암홈윈도우 N호점」 — 계약대리점으로 바뀌는 중인 업체도 상호가 바뀌기 전까지는 가맹점으로 둔다 */
+const FRANCHISE_NAME = /청암\s*홈\s*윈도우\s*\d+\s*호점/;
 
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
@@ -101,7 +104,11 @@ export const onRequestGet: PagesFunction<FirebaseEnv> = async ({ env }) => {
 
   let docs;
   try {
-    docs = await restQueryByField(session, 'vendors', 'type', 'franchise', 200);
+    const [fr, dl] = await Promise.all([
+      restQueryByField(session, 'vendors', 'type', 'franchise', 200),
+      restQueryByField(session, 'vendors', 'type', 'contractDistributor', 200),
+    ]);
+    docs = [...fr, ...dl];
   } catch (e) {
     console.error('[franchise/list] vendors 조회 실패:', e);
     return errorResponse('대리점·가맹점 목록을 불러오지 못했습니다', 500);
@@ -120,9 +127,7 @@ export const onRequestGet: PagesFunction<FirebaseEnv> = async ({ env }) => {
       if (!bizNo) return null;
       const loc = areaFromAddress(str(f.address));
       const kind: PublicFranchise['kind'] =
-        f.storeKind === 'dealer' || f.storeKind === 'franchise'
-          ? f.storeKind
-          : /청암\s*홈\s*윈도우\s*\d+\s*호점/.test(name) ? 'franchise' : 'dealer';
+        f.type === 'franchise' || FRANCHISE_NAME.test(name) ? 'franchise' : 'dealer';
       const noMatch = kind === 'franchise' ? name.match(/(\d+)\s*호점/) : null;
       const item: PublicFranchise = {
         id: d.name.split('/').pop()!,
@@ -137,8 +142,13 @@ export const onRequestGet: PagesFunction<FirebaseEnv> = async ({ env }) => {
       return item;
     })
     .filter((x): x is PublicFranchise => !!x)
-    // 호점 번호순 → 번호 없는 업체는 뒤에 이름순
-    .sort((a, b) => (a.no ?? 1e9) - (b.no ?? 1e9) || a.name.localeCompare(b.name, 'ko'));
+    // 가맹점(호점 번호순) → 대리점(이름순)
+    .sort(
+      (a, b) =>
+        (a.kind === b.kind ? 0 : a.kind === 'franchise' ? -1 : 1) ||
+        (a.no ?? 1e9) - (b.no ?? 1e9) ||
+        a.name.localeCompare(b.name, 'ko'),
+    );
 
   return jsonResponse({ items }, { headers: { 'Cache-Control': 'public, max-age=300' } });
 };
