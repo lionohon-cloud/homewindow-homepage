@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { X } from "lucide-react";
 // Phase E (2026-07-10): AI상담 셸 — 창호 분기에서 기존 매크로(EstimateForm) 마운트.
 import { AiConsultChat } from "./AiConsultChat";
+import { useScrollLock } from "@/lib/useScrollLock";
 
 interface EstimateModalProps {
   isOpen: boolean;
@@ -9,6 +10,8 @@ interface EstimateModalProps {
 }
 
 export function EstimateModal({ isOpen, onClose }: EstimateModalProps) {
+  /* 261210 팝업이 떠 있는 동안 뒤 페이지 스크롤 잠금(사용자 지시: 모달 뜨면 뒤 스크롤 전부 막기) */
+  useScrollLock(isOpen);
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";

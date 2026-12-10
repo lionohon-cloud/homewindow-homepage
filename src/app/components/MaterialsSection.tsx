@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { useState } from "react";
-import imgMaterial from "figma:asset/39019c51fb35d693198efef4d7e8cca5c84f47f2.png";
+import imgMaterial from "figma:asset/39019c51fb35d693198efef4d7e8cca5c84f47f2.webp";
 
 // YouTube 영상 URL을 여기서 쉽게 변경할 수 있습니다
 const YOUTUBE_VIDEO_ID = "QLsYvPHZ1pg"; // 이 부분만 새 영상 ID로 교체하세요

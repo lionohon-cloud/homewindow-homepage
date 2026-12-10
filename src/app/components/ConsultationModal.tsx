@@ -9,6 +9,7 @@ import { HoneypotField } from "@/lib/HoneypotField";
 import { useVisualViewport } from "@/lib/useVisualViewport";
 import { ConsultAlert } from "./ConsultAlert";
 import { PRIVACY_CONSENT_LABEL, PrivacyConsentModal } from "./PrivacyConsent";
+import { useScrollLock } from "@/lib/useScrollLock";
 
 interface ConsultationModalProps {
   isOpen: boolean;
@@ -39,6 +40,8 @@ export function ConsultationModal({ isOpen, onClose, variant = "bottom", entry }
      붙어 있으면 화면을 계속 가린다. GNB 와 같은 규칙(아래로 + 100px 이상)을 쓴다. */
   /* 키패드가 가리지 않도록 실제 보이는 영역을 잡는다 */
   const visible = useVisualViewport(isOpen);
+  /* 261210 팝업이 떠 있는 동안 뒤 페이지 스크롤 잠금(사용자 지시: 모달 뜨면 뒤 스크롤 전부 막기) */
+  useScrollLock(isOpen && typeof window !== "undefined" && window.matchMedia("(max-width: 767.98px)").matches); // 모바일 팝업일 때만(PC 는 위에서 내려오는 바)
 
   /* 열리자마자 연락처 칸에 커서를 둔다 — 칸을 한 번 더 누르는 동작이 준다.
      PC 바와 모바일 카드가 둘 다 DOM 에 있으므로 화면에 보이는 쪽을 골라야 한다.

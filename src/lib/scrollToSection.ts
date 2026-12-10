@@ -9,7 +9,13 @@
  * 스크롤이 멈췄는데 목표가 화면 맨 위에 없으면 다시 스크롤한다.
  * 도착한 뒤에도 잠깐(0.6초) 지켜보다가 위에서 밀리면 한 번 더 맞춘다.
  */
+/* 261210 — 지금 진행 중인 이동을 끊는 함수. 새로 누르면 앞의 이동을 먼저 끊는다.
+   예전엔 메뉴를 빠르게 연달아 누르면(원데이 → 15년 보증 → 대리점 찾기) 앞의 이동이 살아 남아
+   "목표와 어긋났다"며 자기 목표로 다시 끌어당겼고, 새 이동도 그렇게 해서 5초 동안 두 위치를 오가며 흔들렸다. */
+let cancelRunning: (() => void) | null = null;
+
 export function scrollToSection(el: HTMLElement, opts: { offset?: number; maxMs?: number } = {}) {
+  cancelRunning?.();
   const offset = opts.offset ?? 0;
   const deadline = performance.now() + (opts.maxMs ?? 5000);
   const targetY = () => Math.max(0, el.getBoundingClientRect().top + window.scrollY - offset);
@@ -18,9 +24,14 @@ export function scrollToSection(el: HTMLElement, opts: { offset?: number; maxMs?
   // 이동 중에 사용자가 직접 스크롤하면 따라가기를 멈춘다 (사용자와 싸우지 않게)
   let cancelled = false;
   const cancel = () => { cancelled = true; };
-  const evs = ["wheel", "touchstart", "keydown"] as const;
+  const evs = ["wheel", "touchstart", "keydown", "mousedown"] as const; // mousedown: 스크롤바 끌기
+  const cleanup = () => {
+    evs.forEach((e) => window.removeEventListener(e, cancel));
+    if (cancelRunning === stop) cancelRunning = null;
+  };
+  const stop = () => { cancelled = true; cleanup(); };
+  cancelRunning = stop;
   evs.forEach((e) => window.addEventListener(e, cancel, { passive: true, once: true }));
-  const cleanup = () => evs.forEach((e) => window.removeEventListener(e, cancel));
 
   go();
   let lastY = -1;

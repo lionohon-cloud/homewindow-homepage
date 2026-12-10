@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { ShieldCheck, CheckCircle2 } from "lucide-react";
-import warrantyDoc from "figma:asset/7aa5b58dfdfe22954c95262a521b04eb920d9585.png";
+import warrantyDoc from "figma:asset/7aa5b58dfdfe22954c95262a521b04eb920d9585.webp";
 
 export function InsuranceSection() {
   return (

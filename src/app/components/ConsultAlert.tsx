@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "motion/react";
 import { X } from "lucide-react";
+import { useScrollLock } from "@/lib/useScrollLock";
 
 /**
  * 상담 접수 쪽 작은 팝업 공통 디자인 (260917 번호인증 실험 — 인증창·알림창 통일)
@@ -51,6 +52,8 @@ export function ConsultAlert({
   onClose: () => void;
   zIndex?: string;
 }) {
+  /* 261210 팝업이 떠 있는 동안 뒤 페이지 스크롤 잠금(사용자 지시: 모달 뜨면 뒤 스크롤 전부 막기) */
+  useScrollLock(open);
   return (
     <AnimatePresence>
       {open && (

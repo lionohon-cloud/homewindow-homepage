@@ -11,6 +11,7 @@ import {
   dialogTitle,
 } from "./ConsultAlert";
 import { onConsultTypeRequest, type ConsultType, type ConsultTypeRequest } from "@/lib/consultType";
+import { useScrollLock } from "@/lib/useScrollLock";
 
 /**
  * 상담 방법 팝업 (2026-11 추가). main.tsx 에 한 번만 붙는다.
@@ -49,6 +50,8 @@ function ConsultTypeDialog({ req }: { req: ConsultTypeRequest }) {
     return () => document.removeEventListener("visibilitychange", onHide);
   }, [req]);
 
+  /* 261210 팝업이 떠 있는 동안 뒤 페이지 스크롤 잠금(사용자 지시: 모달 뜨면 뒤 스크롤 전부 막기) */
+  useScrollLock(true);
   const skip = () => req.resolve("");
 
   return (

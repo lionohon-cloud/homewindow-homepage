@@ -26,6 +26,7 @@ import {
   type VerifyRequest,
 } from "@/lib/phoneVerify";
 import { useVisualViewport } from "@/lib/useVisualViewport";
+import { useScrollLock } from "@/lib/useScrollLock";
 
 /**
  * 휴대폰 번호 인증 팝업 (260917 실험판). main.tsx 에 한 번만 붙는다.
@@ -171,6 +172,8 @@ function VerifyDialog({ req }: { req: VerifyRequest }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
 
+  /* 261210 팝업이 떠 있는 동안 뒤 페이지 스크롤 잠금(사용자 지시: 모달 뜨면 뒤 스크롤 전부 막기) */
+  useScrollLock(true);
   const close = () => req.resolve(false);
   const mmss = `${Math.floor(remain / 60000)}:${String(Math.floor(remain / 1000) % 60).padStart(2, "0")}`;
 

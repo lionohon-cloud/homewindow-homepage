@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "motion/react";
 import { X } from "lucide-react";
+import { useScrollLock } from "@/lib/useScrollLock";
 
 interface WarrantyModalProps {
   isOpen: boolean;
@@ -7,6 +8,8 @@ interface WarrantyModalProps {
 }
 
 export function WarrantyModal({ isOpen, onClose }: WarrantyModalProps) {
+  /* 261210 팝업이 떠 있는 동안 뒤 페이지 스크롤 잠금(사용자 지시: 모달 뜨면 뒤 스크롤 전부 막기) */
+  useScrollLock(isOpen);
   return (
     <AnimatePresence>
       {isOpen && (
@@ -50,7 +53,7 @@ export function WarrantyModal({ isOpen, onClose }: WarrantyModalProps) {
 
               {/* Content */}
               <div 
-                className="flex-1 overflow-y-auto px-6 py-6"
+                className="flex-1 overflow-y-auto overscroll-contain px-6 py-6"
                 style={{
                   scrollbarWidth: 'thin',
                   scrollbarColor: '#d1d5db transparent'

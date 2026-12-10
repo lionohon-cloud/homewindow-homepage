@@ -2,10 +2,10 @@ import { motion, AnimatePresence } from "motion/react";
 import { Shield, Hammer, Maximize2, CheckCircle, BadgeCheck, HelpCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { StepInfoModal } from "./StepInfoModal";
-import step1Image from "figma:asset/f542cc9df71ad6db9a38cd83c1a289084acc5df6.png";
-import step2Image from "figma:asset/8eacb420031f09e6ec0cb30eb5ac3fb1b52a2aa7.png";
-import step3Image from "figma:asset/bc0af9d28b7340a90849deb8072aa8300ddaf7b0.png";
-import step4Image from "figma:asset/d37da380b542af5e9d64a3a01108077e5b23e0ee.png";
+import step1Image from "figma:asset/f542cc9df71ad6db9a38cd83c1a289084acc5df6.webp";
+import step2Image from "figma:asset/8eacb420031f09e6ec0cb30eb5ac3fb1b52a2aa7.webp";
+import step3Image from "figma:asset/bc0af9d28b7340a90849deb8072aa8300ddaf7b0.webp";
+import step4Image from "figma:asset/d37da380b542af5e9d64a3a01108077e5b23e0ee.webp";
 
 export function OneDayInstallationSection() {
   const [isMorning, setIsMorning] = useState(true);
@@ -58,7 +58,7 @@ export function OneDayInstallationSection() {
       icon: BadgeCheck, 
       isLast: true,
       subtitle: "15년 무상보증 시작",
-      description: "시공 완료와 동시에 업계 최장 15년 무상보증이 시작됩니다. 정식 보증서가 발급되며, 시공 후 A/S는 계약하신 가맹점이 맡습니다.",
+      description: "시공 완료와 동시에 업계 최장 15년 무상보증이 시작됩니다. 정식 보증서가 발급되며, 시공 후 A/S는 계약하신 대리점·가맹점이 맡습니다.",
       imageUrl: "https://images.unsplash.com/photo-1761178334144-9715e83bf64b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxxdWFsaXR5JTIwYXNzdXJhbmNlJTIwY2VydGlmaWNhdGV8ZW58MXx8fHwxNzc0NTkyNzY0fDA&ixlib=rb-4.1.0&q=80&w=1080"
     },
   ];

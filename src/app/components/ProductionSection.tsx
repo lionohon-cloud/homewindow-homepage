@@ -1,7 +1,7 @@
 import { motion, useInView } from "motion/react";
 import { Factory, Award } from "lucide-react";
 // 260714: 5835px·21MB PNG → 1920px·572KB JPEG (배경 이미지 최적화)
-import factoryBg from "../../assets/production-factory.jpeg";
+import factoryBg from "../../assets/production-factory.webp";
 import { useState, useEffect, useRef } from "react";
 
 export function ProductionSection() {
@@ -89,7 +89,7 @@ export function ProductionSection() {
               className="text-white/80 text-[16px] md:text-[18px] leading-[26px] break-keep mb-10"
             >
               <p>화려한 과장 광고보다 30년의 실적이 더 정직합니다.</p>
-              <p>3만 8천 평 자동화 공장에서 직접 생산하고, 전국 가맹점에서 상담받으실 수 있습니다.</p>
+              <p>3만 8천 평 자동화 공장에서 직접 생산하고, 전국 대리점·가맹점에서 상담받으실 수 있습니다.</p>
             </motion.div>
 
             {/* 통계 배지 */}

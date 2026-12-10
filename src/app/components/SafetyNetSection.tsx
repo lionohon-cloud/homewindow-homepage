@@ -1,14 +1,23 @@
 import { motion } from "motion/react";
 import { MoveHorizontal } from "lucide-react";
-import { useState } from "react";
-import normalNetImage from "figma:asset/4159d646b2a30533f2a364fc900f770ac476620e.png";
-import safetyNetCompareImage from "figma:asset/82cf8e9dee5ab3705f7f4c0d5b273aa39f4d363d.png";
+import { useRef, useState } from "react";
+import { useCompareDrag } from "@/lib/useCompareDrag";
+import normalNetImage from "figma:asset/4159d646b2a30533f2a364fc900f770ac476620e.webp";
+import safetyNetCompareImage from "figma:asset/82cf8e9dee5ab3705f7f4c0d5b273aa39f4d363d.webp";
 
 function NetComparisonSlider() {
   const [position, setPosition] = useState(50);
-  
+  /* 261207 — 예전엔 투명한 range 입력이 사진 전체를 덮고 touch-none 이라, 사진 위에서는 페이지가 안 내려가고
+     닿은 자리로 막대가 튀었다. 이제 터치는 막대를 잡고 가로로 밀 때만 움직인다(useCompareDrag). */
+  const rootRef = useRef<HTMLDivElement>(null);
+  const { rootProps, grabProps } = useCompareDrag(rootRef, setPosition);
+
   return (
-    <div className="relative w-full h-[250px] md:h-[350px] rounded-xl overflow-hidden shadow-lg border border-[#eee] touch-none mb-4">
+    <div
+      ref={rootRef}
+      className="relative w-full h-[250px] md:h-[350px] rounded-xl overflow-hidden shadow-lg border border-[#eee] select-none mb-4"
+      {...rootProps}
+    >
       {/* Base Layer: 일반 방충망 (왼쪽) — 라벨이 오른쪽 레이어 위로 새어 나오지 않게 같은 기준선으로 클립 */}
       <div
         className="absolute inset-0 flex"
@@ -45,7 +54,7 @@ function NetComparisonSlider() {
 
       {/* Slider Divider Line */}
       <div 
-        className="absolute top-0 bottom-0 w-1 bg-white cursor-ew-resize drop-shadow-sm"
+        className="absolute top-0 bottom-0 w-1 bg-white drop-shadow-sm pointer-events-none"
         style={{ left: `calc(${position}% - 2px)` }}
       >
         {/* Custom Thumb */}
@@ -54,14 +63,24 @@ function NetComparisonSlider() {
         </div>
       </div>
       
-      {/* Invisible Input for dragging */}
+      {/* 잡는 띠 — 막대를 따라다니는 폭 48px 투명 영역. 터치는 여기서만 시작한다 */}
+      <div
+        data-slider-grab
+        aria-hidden="true"
+        className="absolute top-0 bottom-0 w-12 -translate-x-1/2 z-20 cursor-ew-resize"
+        {...grabProps}
+        style={{ ...grabProps.style, left: `${position}%` }}
+      />
+
+      {/* 키보드·스크린리더용 — 화면에는 안 보이고 포인터도 받지 않는다 */}
       <input
         type="range"
-        min="0"
-        max="100"
-        value={position}
+        min={0}
+        max={100}
+        value={Math.round(position)}
+        aria-label="안전방충망 비교"
         onChange={(e) => setPosition(Number(e.target.value))}
-        className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-20 m-0 p-0"
+        className="sr-only"
       />
     </div>
   );

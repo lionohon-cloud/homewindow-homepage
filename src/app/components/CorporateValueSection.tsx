@@ -1,13 +1,13 @@
 import { motion } from "motion/react";
 import { Heart, GraduationCap, Users, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useEffect } from "react";
-import imgCsr1 from "figma:asset/c7a590bf8bb8f1dcca5990725b6edeac8d41e181.png";
-import imgCsr2 from "figma:asset/95d7cd220cdc8297427a1c8101601c5607c31d90.png";
-import imgCsr3 from "figma:asset/cf4a7868d49b07b78760598e00a3b9828024f091.png";
-import imgCsr4 from "figma:asset/afe5987009199bd2bc4ce73a1eb1caae19d72af9.png";
-import imgCsr5 from "figma:asset/f0bbbe3acb6f69aae47de13237979e903fc07cd9.png";
-import imgCsr6 from "figma:asset/b1e7ad01b897c73772bcce5c2a17ba61a6fce9bc.png";
-import imgCsr7 from "../../assets/csr-jeju-trip.jpeg"; // 260714: 수학여행 후원 단체사진으로 교체 (기존 csr-vietnam)
+import imgCsr1 from "figma:asset/c7a590bf8bb8f1dcca5990725b6edeac8d41e181.webp";
+import imgCsr2 from "figma:asset/95d7cd220cdc8297427a1c8101601c5607c31d90.webp";
+import imgCsr3 from "figma:asset/cf4a7868d49b07b78760598e00a3b9828024f091.webp";
+import imgCsr4 from "figma:asset/afe5987009199bd2bc4ce73a1eb1caae19d72af9.webp";
+import imgCsr5 from "figma:asset/f0bbbe3acb6f69aae47de13237979e903fc07cd9.webp";
+import imgCsr6 from "figma:asset/b1e7ad01b897c73772bcce5c2a17ba61a6fce9bc.webp";
+import imgCsr7 from "../../assets/csr-jeju-trip.webp"; // 260714: 수학여행 후원 단체사진으로 교체 (기존 csr-vietnam)
 import imgCsr8 from "../../assets/csr-bus.jpeg";
 
 const activities = [
