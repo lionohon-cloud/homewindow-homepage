@@ -22,6 +22,7 @@ import { CorporateValueSection } from "../components/CorporateValueSection";
 import { Footer } from "../components/Footer";
 import { BottomBar } from "../components/BottomBar";
 import { DanjiAiBanner } from "../components/DanjiAiBanner";
+import { GreenLoanStrip } from "../components/GreenLoanStrip";
 
 export default function HomePage() {
   return (
@@ -51,6 +52,8 @@ export default function HomePage() {
         <div id="event">
           <EventPromoBanner />
         </div>
+        {/* 261216 그린리모델링·BRP 문의는 전용 랜딩(/green/)으로 — 메인엔 띠 하나만 */}
+        <GreenLoanStrip />
         <div id="awards">
           <AwardsSection />
         </div>
