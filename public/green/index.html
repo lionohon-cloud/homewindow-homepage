@@ -377,6 +377,31 @@ function pullIsles(it){
   }).join('');
   return Object.assign({}, it, {d: d});
 }
+/* 시도 지도에서 멀리 떨어진 섬만 본토 가까이 당김: 안 그러면 그 섬까지 담느라 본토가 작아짐
+   경북 울릉도(동쪽 끝), 제주 추자도(북쪽).
+   인천 옹진군은 섬이 너무 넓게 흩어져 있어 가까운 섬(덕적·자월 등)만 그리고 먼 섬은 뺌. 옹진군은 검색·목록에서도 고를 수 있음 */
+const SUB_ISLE = {
+  '경북': {far: b => b[0] > 700, d: [-474, 230]},
+  '제주': {far: b => b[3] < -300, d: [0, 380]},
+  '인천': {hide: b => b[0] < -200 || b[3] > 830, label: [40, 770]}
+};
+function pullSub(sido, it){
+  const r = SUB_ISLE[sido]; if(!r) return it;
+  let moved = false;
+  const d = it.d.split(/(?=M)/).map(sub=>{
+    const n = sub.match(/-?[\d.]+/g).map(Number); let x=n[0], y=n[1], b=[x,y,x,y];
+    for(let k=2;k+1<n.length;k+=2){ x+=n[k]; y+=n[k+1]; b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]; }
+    if(r.hide){ if(!r.hide(b)) return sub; moved = true; return ''; }
+    if(!r.far(b)) return sub;
+    moved = true;
+    return sub.replace(/^M(-?[\d.]+) (-?[\d.]+)/,(m,a,c)=>'M'+(+a+r.d[0])+' '+(+c+r.d[1]));
+  }).join('');
+  if(!moved) return it;
+  const o = Object.assign({}, it, {d: d});
+  if(r.hide){ if(r.hide([it.cx,it.cy,it.cx,it.cy])){ o.cx = r.label[0]; o.cy = r.label[1]; } }
+  else if(r.far([it.cx,it.cy,it.cx,it.cy])){ o.cx = it.cx + r.d[0]; o.cy = it.cy + r.d[1]; }
+  return o;
+}
 /* 그린 뒤 실제 그림 크기에 맞춰 여백을 잘라 지도를 키움 */
 function fitSvg(){
   const sv = document.querySelector('#zstage svg'); if(!sv) return;
@@ -410,7 +435,7 @@ function zRender(){
   }else{
     const g = MAP.sgg[zSido];
     cr.innerHTML = '<button type="button" class="back-all" data-back="all">← 전국 지도</button><span class="cur">'+esc(zSido)+'</span>';
-    st.innerHTML = zMode==='list' ? listHtml(g.items) : mapSvg(g.w, g.h, g.items, 17);
+    st.innerHTML = zMode==='list' ? listHtml(g.items) : mapSvg(g.w, g.h, g.items.map(it=>pullSub(zSido, it)), 17);
   }
   md.textContent = zMode==='list' ? '지도로 보기' : '목록으로 보기';
   fitSvg();
