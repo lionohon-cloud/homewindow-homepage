@@ -9,6 +9,8 @@
 /request /request/ 301
 # 261203 A/B 테스트 B안(간소화) 퍼널. /request/ 는 A안 그대로.
 /request-b /request-b/ 301
+# 261216 그린리모델링·BRP 전용 랜딩. 광고·홈페이지의 그린·BRP 버튼이 여기로 온다.
+/green /green/ 301
 
 /faq / 200
 /faq/general / 200

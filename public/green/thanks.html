@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-MZ3X36RJ');</script>
+<!-- End Google Tag Manager -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060D09">
+<meta name="robots" content="noindex">
+<!-- 파비콘: 홈페이지와 같은 청암홈윈도우 아이콘 -->
+<link rel="icon" type="image/jpeg" href="/abcon.jpg">
+<link rel="shortcut icon" href="/abcon.jpg">
+<link rel="apple-touch-icon" href="/abcon.jpg">
+<title>접수 완료 · 청암홈윈도우</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+<script>/* 261216 ?theme=light 면 밝은 판(비교용). 기본은 어두운 판 */(function(t){var e=document.documentElement;if(t==='light'||t==='neon')e.dataset.theme=t;if(t==='spot'){e.dataset.theme='neon';e.dataset.hero='spot'}})(new URLSearchParams(location.search).get('theme'));</script>
+<link rel="stylesheet" href="green.css?v=261216zz">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MZ3X36RJ"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<header class="gnb">
+  <div class="gnb-in">
+    <img class="logo-d" src="lx-logo-w.svg" width="220" height="21" alt="LX Z:IN 공식대리점 청암홈윈도우"><img class="logo-l" src="lx-logo.svg" width="220" height="21" alt="LX Z:IN 공식대리점 청암홈윈도우">
+  </div>
+</header>
+
+<main class="page" style="padding-bottom:48px">
+  <section class="done">
+    <h1>접수되었습니다</h1>
+    <p id="done-msg"></p>
+    <p class="no hidden" id="done-no"></p>
+  </section>
+  <div class="done-call">
+    <span>급하시면 바로 연락 주세요</span>
+    <a href="tel:1661-4830">1661-4830</a>
+  </div>
+  <div class="done-go">
+    <button type="button" class="btn btn-line" id="go-now">청암홈윈도우 홈페이지 보기</button>
+    <p><b id="go-sec">3</b>초 후 자동으로 이동합니다</p>
+  </div>
+</main>
+
+<script src="app.js?v=261216v"></script>
+<script>
+const no = qs('no'), zn = qs('z'), res = qs('r');
+$('done-msg').innerHTML = (zn ? '<b>'+esc(zn)+'</b> ' : '')
+  + (res === 'general' ? '창호 교체 상담으로 접수했습니다.' : '지원 제도 상담으로 접수했습니다.')
+  + '<br>정확한 견적은 무료 방문 상담 후 안내드립니다.';
+if(no){ $('done-no').textContent = '접수번호 ' + no; $('done-no').classList.remove('hidden'); }
+track('thanks_view', {no:no, zone:zn, result:res});
+finishFlow();
+
+const url = REDIRECT_URL + (REDIRECT_URL.includes('?') ? '&' : '?') + 'from=green';
+let left = REDIRECT_SEC, goTimer = null;
+function tick(){
+  $('go-sec').textContent = left;
+  if(left <= 0){ location.href = url; return; }
+  left--; goTimer = setTimeout(tick, 1000);
+}
+if(REDIRECT_SEC <= 0) location.href = url; else tick();
+$('go-now').onclick = ()=>{ clearTimeout(goTimer); location.href = url; };
+</script>
+</body>
+</html>

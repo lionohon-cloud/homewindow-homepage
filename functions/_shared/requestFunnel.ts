@@ -157,9 +157,15 @@ export const REQUEST_FUNNEL_CHANNEL_LABEL = '홈페이지 견적 퍼널';
  * ERP inflowChannel.label 은 통계 묶음(inbound-intake-group)이 정확한 이름으로 맞추므로 그대로 둔다.
  */
 export const REQUEST_FUNNEL_B_SHEET_LABEL = '홈페이지 견적 퍼널 B';
+/**
+ * 261216 그린리모델링·BRP 전용 랜딩(/green/) 접수는 시트 D열을 이 값으로 찍는다(사용자 요청).
+ * 그 화면은 헤드라인 칸을 '그린 · BRP 대상 · 2011년 이전' 처럼 '그린'으로 시작하게 보낸다.
+ */
+export const REQUEST_FUNNEL_GREEN_SHEET_LABEL = '랜딩퍼널-G';
 
 function sheetEntryForm(body: Record<string, unknown>): string {
   const headline = typeof body['헤드라인'] === 'string' ? body['헤드라인'].trim() : '';
+  if (headline.startsWith('그린')) return REQUEST_FUNNEL_GREEN_SHEET_LABEL;
   return headline.startsWith('B안') ? REQUEST_FUNNEL_B_SHEET_LABEL : REQUEST_FUNNEL_CHANNEL_LABEL;
 }
 

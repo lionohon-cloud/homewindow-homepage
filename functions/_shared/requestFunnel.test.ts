@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  buildLeadSheetRow,
   RequestInputError,
   forwardErp,
   normalizeLead,
@@ -215,4 +216,19 @@ test('261204 마스터키(010-9999-9999 + DEV-BYPASS 토큰)는 메인 폼처럼
   assert.ok(other.requestFunnelSnap);
   // 진짜 토큰은 그대로.
   assert.ok(normalizeLead(rawLead()).requestFunnelSnap);
+});
+
+test('261216 그린·BRP 랜딩(/green/) 접수는 시트 D열이 랜딩퍼널-G 로 찍힌다', () => {
+  const green = {
+    접수경로: '그린·BRP 랜딩', 거주형태: '미확인', 경로: 'house', 상담권역: '서울 종로구', 단지명: '',
+    연락처: '010-1234-5678', 인증토큰: 'x'.repeat(32), 헤드라인: '그린 · BRP 대상 · 2011년 이전',
+    동의방식: '상담 신청하기 버튼 클릭', 동의문구버전: '2026-09-23', 접수시각: '2026-12-16T05:00:00.000Z',
+    flowId: '3f2b8c1e-4a5d-4e6f-8a9b-0c1d2e3f4a5b', utm: { utm_source: 'meta', utm_campaign: 'green_brp' },
+  };
+  const lead = normalizeLead(green);
+  assert.equal(lead.requestFunnelSnap?.headlineVariant, '그린 · BRP 대상 · 2011년 이전');
+  assert.equal(lead.requestFunnelSnap?.residenceType, '미확인');
+  assert.equal(buildLeadSheetRow(green).entry_form, '랜딩퍼널-G');
+  assert.equal(buildLeadSheetRow({ ...green, 헤드라인: 'B안' }).entry_form, '홈페이지 견적 퍼널 B');
+  assert.equal(buildLeadSheetRow({ ...green, 헤드라인: 'A' }).entry_form, '홈페이지 견적 퍼널');
 });
