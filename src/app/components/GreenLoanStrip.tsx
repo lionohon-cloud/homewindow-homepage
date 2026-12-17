@@ -26,14 +26,15 @@ export function GreenLoanStrip() {
         href={GREEN_LANDING}
         className={`group mx-auto px-[6%] md:px-0 ${PC_LINE} py-3.5 md:py-4 flex items-center gap-3 md:gap-4 no-underline`}
       >
-        {/* 모바일은 본문이 두 줄이라 옆에 두면 뱃지가 어색하다 → 뱃지를 본문 위 한 줄로 올린다. sm 부터 옆으로. */}
+        {/* 모바일은 뱃지를 본문 위로 올린다. sm 부터 옆으로. */}
         <span className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 md:gap-4">
           <span className="self-start sm:self-auto shrink-0 rounded-full bg-[#2f6b45] text-white text-[11px] md:text-[12px] font-bold px-2.5 py-1 leading-none">
             정부지원제도
           </span>
-          <span className="min-w-0 text-[14px] md:text-[16px] font-semibold text-[#1f3527] leading-snug break-keep">
-            {/* 400px 아래 폰에선 "보세요" 만 다음 줄로 떨어져서 앞머리를 뺀다 */}
-            <span className="hidden min-[400px]:inline">창호 교체, </span>그린리모델링·BRP 지원 대상인지 확인해 보세요
+          <span className="min-w-0 text-[17px] sm:text-[14px] md:text-[16px] font-bold sm:font-semibold text-[#1f3527] leading-snug break-keep whitespace-nowrap sm:whitespace-normal">
+            {/* 모바일은 글자를 키워 한 줄로 — 짧은 문구를 따로 둔다 */}
+            <span className="sm:hidden">그린리모델링·BRP 지원 대상일까요?</span>
+            <span className="hidden sm:inline">창호 교체, 그린리모델링·BRP 지원 대상인지 확인해 보세요</span>
             <span className="hidden min-[1800px]:inline font-normal text-[#4d6655]"> · 이자 지원, 저금리 융자</span>
           </span>
         </span>
