@@ -29,7 +29,7 @@ export function GreenLoanStrip() {
         {/* 모바일은 뱃지를 본문 위로 올린다. sm 부터 옆으로. */}
         <span className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 md:gap-4">
           <span className="self-start sm:self-auto shrink-0 rounded-full bg-[#2f6b45] text-white text-[11px] md:text-[12px] font-bold px-2.5 py-1 leading-none">
-            정부지원제도
+            이자지원제도
           </span>
           <span className="min-w-0 text-[17px] sm:text-[14px] md:text-[16px] font-bold sm:font-semibold text-[#1f3527] leading-snug break-keep whitespace-nowrap sm:whitespace-normal">
             {/* 모바일은 글자를 키워 한 줄로 — 짧은 문구를 따로 둔다 */}
