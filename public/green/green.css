@@ -635,3 +635,7 @@ html[data-theme="light"] .gnb .gnb-home{border-color:#D5DBD5}
 /* 상단 홈페이지 버튼: 글자 대신 집 아이콘 */
 .gnb .gnb-home{justify-content:center;width:40px;height:40px;padding:0;border:0;margin-right:-8px}
 .gnb .gnb-home svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 띠 버튼 샤인: 딱딱한 면 대신 가운데만 밝고 양옆으로 번지는 흐린 빛 */
+.n-bar{overflow:hidden}
+.n-bar::after{left:-50%;width:36%;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.18) 30%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.18) 70%,rgba(255,255,255,0) 100%);filter:blur(6px)}
