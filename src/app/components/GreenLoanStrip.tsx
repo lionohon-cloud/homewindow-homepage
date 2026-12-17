@@ -24,7 +24,7 @@ export function GreenLoanStrip() {
     <section className="w-full bg-[#eef5ef] border-y border-[#dbe8dd]">
       <a
         href={GREEN_LANDING}
-        className={`group mx-auto px-5 md:px-0 ${PC_LINE} py-3.5 md:py-4 flex items-center gap-3 md:gap-4 no-underline`}
+        className={`group mx-auto px-[6%] md:px-0 ${PC_LINE} py-3.5 md:py-4 flex items-center gap-3 md:gap-4 no-underline`}
       >
         {/* 모바일은 본문이 두 줄이라 뱃지도 두 줄 상자로 세워 본문 높이에 맞춘다. sm 부터 한 줄 알약. */}
         <span className="shrink-0 flex flex-col sm:flex-row items-center justify-center self-stretch sm:self-auto rounded-lg sm:rounded-full bg-[#2f6b45] text-white text-[12px] md:text-[12px] font-bold px-2.5 py-1 leading-[1.25] sm:leading-none text-center">
