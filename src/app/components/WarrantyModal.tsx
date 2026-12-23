@@ -105,7 +105,7 @@ export function WarrantyModal({ isOpen, onClose }: WarrantyModalProps) {
                         </td>
                       </tr>
 
-                      {/* 제작 품질보증 */}
+                      {/* 제작 품질보증 — 261224 부자재 보증 조정(지시): 호차·핸들(잠금장치) 3년 → 2년, 풍지판·모헤어·방충망 3년 → 1년 */}
                       <tr>
                         <td rowSpan={4} className="border border-gray-300 px-2 py-3 text-[14px] font-medium text-gray-900 align-middle">
                           제작 품질보증
@@ -122,7 +122,7 @@ export function WarrantyModal({ isOpen, onClose }: WarrantyModalProps) {
                           샷시 호차(틀러)의 파손으로 문열림 불량(개폐불량)
                         </td>
                         <td className="border border-gray-300 px-2 py-3 text-center text-[14px] text-gray-900">
-                          3년
+                          2년
                         </td>
                       </tr>
                       <tr>
@@ -130,7 +130,7 @@ export function WarrantyModal({ isOpen, onClose }: WarrantyModalProps) {
                           핸들 및 잠금장치(크리센트)의 고장으로 샷시 개폐불량
                         </td>
                         <td className="border border-gray-300 px-2 py-3 text-center text-[14px] text-gray-900">
-                          3년
+                          2년
                         </td>
                       </tr>
                       <tr>
@@ -138,7 +138,7 @@ export function WarrantyModal({ isOpen, onClose }: WarrantyModalProps) {
                           성능 저하 및 파손(풍지판, 모헤어, 방충망)
                         </td>
                         <td className="border border-gray-300 px-2 py-3 text-center text-[14px] text-gray-900">
-                          3년
+                          1년
                         </td>
                       </tr>
 
@@ -177,7 +177,7 @@ export function WarrantyModal({ isOpen, onClose }: WarrantyModalProps) {
                     </div>
                   </div>
 
-                  {/* 제작 품질보증 */}
+                  {/* 제작 품질보증 — 261224 부자재 보증 조정(지시): 호차·핸들(잠금장치) 3년 → 2년, 풍지판·모헤어·방충망 3년 → 1년 */}
                   <div className="border border-gray-300 rounded-lg overflow-hidden">
                     <div className="bg-gray-100 px-4 py-3 font-bold text-[14px] text-gray-900 text-center">
                       제작 품질보증
@@ -200,7 +200,7 @@ export function WarrantyModal({ isOpen, onClose }: WarrantyModalProps) {
                           샷시 호차(틀러)의 파손으로 문열림 불량<br />(개폐불량)
                         </div>
                         <div className="text-center">
-                          <div className="text-[14px] font-bold text-gray-900">3년</div>
+                          <div className="text-[14px] font-bold text-gray-900">2년</div>
                           <div className="text-[12px] text-gray-600 mt-1">보증기간</div>
                         </div>
                       </div>
@@ -209,7 +209,7 @@ export function WarrantyModal({ isOpen, onClose }: WarrantyModalProps) {
                       <div className="p-4 space-y-3">
                         <div className="text-[14px] text-gray-700 text-center">핸들 및 잠금장치(크리센트)의 고장으로<br />샷시 개폐불량</div>
                         <div className="text-center">
-                          <div className="text-[14px] font-bold text-gray-900">3년</div>
+                          <div className="text-[14px] font-bold text-gray-900">2년</div>
                           <div className="text-[12px] text-gray-600 mt-1">보증기간</div>
                         </div>
                       </div>
@@ -220,7 +220,7 @@ export function WarrantyModal({ isOpen, onClose }: WarrantyModalProps) {
                           성능 저하 및 파손(풍지판, 모헤어, 방충망)
                         </div>
                         <div className="text-center">
-                          <div className="text-[14px] font-bold text-gray-900">3년</div>
+                          <div className="text-[14px] font-bold text-gray-900">1년</div>
                           <div className="text-[12px] text-gray-600 mt-1">보증기간</div>
                         </div>
                       </div>
