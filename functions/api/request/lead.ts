@@ -3,14 +3,15 @@ import { corsHeaders } from '../../_shared/cors';
 import { buildLeadSheetRow, normalizeLead } from '../../_shared/requestFunnel';
 import { handleRequestProxy } from '../../_shared/requestProxy';
 import { deliverLeadSheet, resolveGasLeadUrl } from '../../_shared/leadSheet';
-import { isSmsDown } from '../../_shared/smsOutage';
+import { isSmsDown, PHONE_VERIFY_REQUIRED } from '../../_shared/smsOutage';
 
 export const onRequestOptions: PagesFunction<AsEnv> = async () =>
   new Response(null, { status: 204, headers: corsHeaders });
 
 export const onRequestPost: PagesFunction<AsEnv> = async ({ request, env, waitUntil }) => {
   // 261123 문자 발송 장애 중(최근 30분 안에 발송 실패)이면 인증토큰 없는 접수도 받는다
-  const allowNoToken = await isSmsDown(env).catch(() => false);
+  // 261224 번호 인증 중단(지시) — PHONE_VERIFY_REQUIRED 가 false 면 언제나 토큰 없이 받는다
+  const allowNoToken = !PHONE_VERIFY_REQUIRED || (await isSmsDown(env).catch(() => false));
   return handleRequestProxy(
     request,
     env,

@@ -105,6 +105,19 @@ const initTelVerify = new Function(
 );
 
 const V = initTelVerify();
+
+// 261224 번호 인증 중단 — app.js 의 PHONE_VERIFY 가 false 면 문자 없이 번호만으로 접수한다
+if (/const PHONE_VERIFY = false;/.test(initSource)) {
+  assert.equal(V.isVerified(), true, 'verification off: customer continues with phone only');
+  assert.equal(V.token(), '', 'verification off: no token');
+  assert.equal(V.pendingField(), null, 'verification off: nothing pending');
+  assert.equal(send.hidden, true, 'verification off: SMS button hidden');
+  assert.equal(codeField.classList.contains('hidden'), true, 'verification off: code field hidden');
+  assert.equal(requests.length, 0, 'verification off: no SMS request');
+  console.log('Request funnel phone-only intake (verification off) UI is safe.');
+  process.exit(0);
+}
+
 assert.equal(send.disabled, false, 'valid phone should enable SMS send');
 
 // 261123 — 문자 발송 장애(SEND_FAILED·5xx)면 고객을 막지 않고 인증 없이 번호만으로 진행한다

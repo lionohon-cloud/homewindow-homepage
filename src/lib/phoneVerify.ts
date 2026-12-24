@@ -26,6 +26,12 @@
  *  배포 빌드에는 넣지 않으므로 기본은 실제 문자인증 API 를 쓴다. */
 export const VERIFY_TEST_MODE = import.meta.env.VITE_PHONE_VERIFY_TEST === "1";
 
+/** 261224 번호 인증 중단(지시) — false 면 팝업·문자 없이 번호만으로 바로 접수한다.
+ *  다시 켜려면 true 로. 견적 퍼널 app.js(request, request-b)의 PHONE_VERIFY,
+ *  서버 functions/_shared/smsOutage.ts 의 PHONE_VERIFY_REQUIRED 도 같이 되돌릴 것.
+ *  대리점 모집 페이지(/franchise)는 인증을 그대로 쓴다(261224 지시). */
+export const PHONE_VERIFY_ENABLED = false;
+
 export const CODE_LENGTH = 2; // 260917 결정 — 4 → 2자리. ERP 발급 자릿수와 반드시 같아야 한다.
 export const CODE_TTL_MS = 3 * 60 * 1000;
 export const MAX_TRIES = 5;
@@ -227,6 +233,7 @@ export function updateVerifyPhone(newPhone: string) {
  *  "전화번호 수정"으로 고쳤을 수 있으니 호출부는 반드시 이 반환값의 phone 을 써야 한다
  *  (처음 넘긴 phone 그대로 쓰면 안 됨 — 인증은 이미 고친 번호로 끝난 상태다). */
 export function requestPhoneVerification(phone: string): Promise<{ verified: boolean; phone: string }> {
+  if (!PHONE_VERIFY_ENABLED && !VERIFY_TEST_MODE) return Promise.resolve({ verified: true, phone });
   current?.resolve(false);
   return new Promise<{ verified: boolean; phone: string }>((resolve) => {
     current = {
