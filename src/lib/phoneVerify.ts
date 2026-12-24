@@ -28,7 +28,8 @@ export const VERIFY_TEST_MODE = import.meta.env.VITE_PHONE_VERIFY_TEST === "1";
 
 /** 261224 번호 인증 중단(지시) — false 면 팝업·문자 없이 번호만으로 바로 접수한다.
  *  다시 켜려면 true 로. 견적 퍼널 app.js(request, request-b)의 PHONE_VERIFY,
- *  서버 functions/_shared/smsOutage.ts 의 PHONE_VERIFY_REQUIRED, 대리점 번들(dealer-nv.js)도 같이 되돌릴 것. */
+ *  서버 functions/_shared/smsOutage.ts 의 PHONE_VERIFY_REQUIRED 도 같이 되돌릴 것.
+ *  대리점 모집 페이지(/franchise)는 인증을 그대로 쓴다(261224 지시). */
 export const PHONE_VERIFY_ENABLED = false;
 
 export const CODE_LENGTH = 2; // 260917 결정 — 4 → 2자리. ERP 발급 자릿수와 반드시 같아야 한다.
