@@ -27,6 +27,10 @@ const DOWN_TTL_SEC = 30 * 60;
 const ALERT_GAP_SEC = 10 * 60;
 
 /** ERP 응답(상태코드·본문 code)이 「문자 시스템 장애」인지 — 번호 오류·과다 요청은 장애가 아니다 */
+/** 261224 번호 인증 중단(지시) — false 면 견적 퍼널 접수(/api/request/lead)가 언제나 인증토큰 없이 받는다.
+ *  다시 켜려면 true 로 (화면 쪽 스위치는 src/lib/phoneVerify.ts PHONE_VERIFY_ENABLED 주석 참고). */
+export const PHONE_VERIFY_REQUIRED = false;
+
 export function isSmsOutage(status: number, code?: string): boolean {
   if (code === 'INVALID_TEL' || code === 'RATE_LIMIT' || code === 'INVALID_PAYLOAD') return false;
   return status >= 500 || code === 'SEND_FAILED';

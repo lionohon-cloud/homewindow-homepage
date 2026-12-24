@@ -511,6 +511,15 @@ function initTelVerify(){
   const telF = $('f-tel'), tel = $('i-tel'), send = $('send-code');
   const codeF = $('f-code'), code = $('i-code'), check = $('check-code'), note = $('code-note');
   if(!telF || !tel || !send || !codeF) return {isVerified:()=>true, token:()=>'', pendingField:()=>null};
+  /* 261224 번호 인증 중단(지시) — 인증번호 받기 버튼·인증칸을 숨기고 번호만으로 접수합니다.
+     서버(/api/request/lead)도 토큰 없는 접수를 받고, 퍼널 답변은 ERP 상담 메모 글로 넘깁니다.
+     다시 켜려면 true 로 (메인 src/lib/phoneVerify.ts PHONE_VERIFY_ENABLED 와 함께). */
+  const PHONE_VERIFY = false;
+  if(!PHONE_VERIFY){
+    send.hidden = true; if(send.style) send.style.display = 'none';
+    codeF.classList.add('hidden');
+    return {isVerified:()=>true, token:()=>'', pendingField:()=>null, promptSend:()=>{}};
+  }
 
   const label = telF.querySelector('label');
   const telError = telF.querySelector('.err');
